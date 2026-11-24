@@ -1,17 +1,111 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router'
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { useFirebase } from '../../firebase';
+import Platillo from './Platillo';
 
+// Tipado del documento que se lee de la colección 'productos' de Firestore.
+// Se agrega 'id' porque no viene en doc.data(); lo tomamos de doc.id.
+type Producto = {
+    id: string
+    nombre: string
+    precio: number
+    categoria: string
+    descripcion: string
+    imagen: string
+    existencia: boolean
+}
+
+/**
+ * Componente Menu.
+ *
+ * Se encarga de:
+ * 1. Obtener los platillos guardados en Firestore en tiempo real.
+ * 2. Mostrarlos como tarjetas con imagen, nombre, precio, categoría y descripción.
+ * 3. Ofrecer un botón para ir al formulario de nuevo platillo.
+ */
 const Menu = () => {
-    return ( 
-    <>
-        <h1 className=" text-3xl font-light mb-4">Menu</h1>
 
-        
-        <Link 
-        to='/nuevo-platillo'
-        className='bg-blue-800 hover:bg-blue-700 inline-block mb-5 p-2 text-white uppercase font-bold rounded-2xl'
-        >
-            Agregar Platillo
-        </Link>
+    // Acceso a la instancia de Firebase (app + db) a través del contexto.
+    const { firebase } = useFirebase();
+
+    // Estado con el listado de productos leídos de Firestore.
+    const [productos, setProductos] = useState<Producto[]>([])
+
+    // Estado que indica si la primera lectura todavía no terminó.
+    const [cargando, setCargando] = useState(true)
+
+    /**
+     * useEffect que se suscribe a cambios en la colección 'productos'.
+     *
+     * - 'query' + 'orderBy' ordena los documentos alfabéticamente por nombre.
+     * - 'onSnapshot' escucha en tiempo real: si alguien agrega/edita/elimina
+     *   un documento, este componente se actualiza automáticamente.
+     * - Se desuscribe al desmontar el componente para evitar fugas de memoria.
+     */
+    useEffect(() => {
+        // Construye la consulta: colección productos, ordenada por nombre ascendente.
+        const q = query(
+            collection(firebase.db, 'productos'),
+            orderBy('nombre', 'asc')
+        )
+
+        // onSnapshot recibe un snapshot cada vez que la colección cambia.
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            // Mapea cada documento a un objeto Producto, combinando doc.id con doc.data().
+            const docs: Producto[] = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data(),
+            })) as Producto[]
+
+            // Actualiza el estado y oculta el mensaje de carga.
+            setProductos(docs)
+            setCargando(false)
+        }, (error) => {
+            // Si falla la lectura (reglas, red, etc.), se loguea y se deja de mostrar "cargando".
+            console.error('Error al leer productos:', error)
+            setCargando(false)
+        })
+
+        // Función de limpieza: cancela la suscripción cuando el componente se desmonta
+        // o cuando cambia la dependencia firebase.db.
+        return unsubscribe
+    }, [firebase.db]);
+
+    return (
+    <>
+        {/** Cabecera del menú: título a la izquierda, botón de agregar a la derecha. */}
+        <div className="flex items-center justify-between mb-5">
+            <h1 className="text-3xl font-light">Menú</h1>
+
+            <Link
+                to='/nuevo-platillo'
+                className='bg-blue-800 hover:bg-blue-700 inline-block p-2 text-white uppercase font-bold rounded-2xl'
+            >
+                Agregar Platillo
+            </Link>
+        </div>
+
+        {/**
+         * Renderizado condicional:
+         *  - Mientras carga: mensaje de carga.
+         *  - Si no hay productos: mensaje informativo.
+         *  - Si hay productos: grilla de tarjetas.
+         */}
+        {cargando ? (
+            <p className="text-gray-600 text-center">Cargando menú...</p>
+        ) : productos.length === 0 ? (
+            <p className="text-gray-600 text-center">No hay platillos aún.</p>
+        ) : (
+            <div className="flex flex-col gap-4">
+                {productos.map(producto => (
+                    <Platillo
+                        key={producto.id}
+                        platillo={producto}
+                    />
+                ))}
+            </div>
+        )}
     </>
     );
 }
