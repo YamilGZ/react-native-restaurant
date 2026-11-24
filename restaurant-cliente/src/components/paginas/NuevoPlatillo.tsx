@@ -1,40 +1,104 @@
+import { useFormik } from "formik";
+import * as Yup from 'yup';
+import ErrorCampo from '../ui/ErrorCampo';
 
+type FormValues = {
+    nombre: string
+    precio: number | ''
+    categoria: string
+    imagen: File | ''
+    descripcion: string
+}
 
 const NuevoPlatillo = () => {
-    return ( 
+
+    // validacion y leer los datos del formulario
+    const formik = useFormik<FormValues>({
+        initialValues: {
+            nombre: '',
+            precio: '',
+            categoria: '',
+            imagen: '',
+            descripcion: '',
+        },
+        validationSchema: Yup.object({
+            nombre: Yup.string()
+                .min(3, 'Los Platillos deben tener al menos 3 caracteres')
+                .required('El Nombre del Platillo es obligatorio'),
+            precio: Yup.number()
+                .typeError('El Precio debe ser un número')
+                .min(1, 'El Precio debe ser mayor o igual a 1')
+                .required('El Precio es obligatorio'),
+            categoria: Yup.string()
+                .required('La Categoría es obligatoria'),
+            imagen: Yup.mixed()
+                .required('La imagen del Platillo es obligatoria'),
+            descripcion: Yup.string()
+                .min(10, 'La Descripción debe ser mas larga')
+                .required('La Descripción es obligatoria'),
+        }),
+        onSubmit: datos => {
+            console.log(datos);
+        }
+    });
+
+    return (
     <>
         <h1 className=" text-3xl font-light mb-4">Agregar Platillo</h1>
 
         <div className=" flex justify-center mt-10">
             <div className=" w-full max-w-3xl">
-                <form action="">
+                <form
+                    onSubmit={formik.handleSubmit}
+                    action=""
+                >
                     <div className="mb-4">
                         <label htmlFor="nombre" className="block text-gray-700 text-sm font-bold mb-2">Nombre</label>
-                        <input 
+                        <input
                             className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                             type="text"
                             id="nombre"
                             name="nombre"
                             placeholder="Nombre platillo"
+                            value={formik.values.nombre}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
                         />
                     </div>
+
+                    { formik.touched.nombre && formik.errors.nombre ? (
+                        <ErrorCampo>{formik.errors.nombre}</ErrorCampo>
+                    ) : null }
+
                     <div className="mb-4">
                         <label htmlFor="precio" className="block text-gray-700 text-sm font-bold mb-2">Precio</label>
-                        <input 
+                        <input
                             className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                             type="number"
                             id="precio"
                             name="precio"
                             placeholder="$20"
-                            min='0'
+                            min='1'
+                            step='0.01'
+                            value={formik.values.precio}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
                         />
                     </div>
+
+                    { formik.touched.precio && formik.errors.precio ? (
+                        <ErrorCampo>{formik.errors.precio}</ErrorCampo>
+                    ) : null }
+
                     <div className="mb-4">
-                        <label htmlFor="categoria" className="block text-gray-700 text-sm font-bold mb-2">Categoria</label>
+                        <label htmlFor="categoria" className="block text-gray-700 text-sm font-bold mb-2">Categoría</label>
                         <select
                             className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                             id="categoria"
                             name="categoria"
+                            value={formik.values.categoria}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
                         >
                             <option value="">-- Seleccione --</option>
                             <option value="desayuno">Desayuno</option>
@@ -45,6 +109,11 @@ const NuevoPlatillo = () => {
                             <option value="ensalada">Ensaladas</option>
                         </select>
                     </div>
+
+                    { formik.touched.categoria && formik.errors.categoria ? (
+                        <ErrorCampo>{formik.errors.categoria}</ErrorCampo>
+                    ) : null }
+
                     <div className="mb-4">
                         <label htmlFor="imagen" className="block text-gray-700 text-sm font-bold mb-2">Imagen</label>
                         <input
@@ -53,21 +122,35 @@ const NuevoPlatillo = () => {
                             id="imagen"
                             name="imagen"
                             accept="image/jpeg,image/png"
+                            onChange={(e) => formik.setFieldValue('imagen', e.target.files?.[0] ?? '')}
+                            onBlur={formik.handleBlur}
                         />
                     </div>
+
+                    { formik.touched.imagen && formik.errors.imagen ? (
+                        <ErrorCampo>{formik.errors.imagen}</ErrorCampo>
+                    ) : null }
+
                     <div className="mb-4">
                         <label htmlFor="descripcion" className="block text-gray-700 text-sm font-bold mb-2">Descripción</label>
-                        <textarea 
+                        <textarea
                             className=" h-40 w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                             id="descripcion"
                             name="descripcion"
                             placeholder="Descripción del Platillo"
+                            value={formik.values.descripcion}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
                         ></textarea>
                     </div>
 
-                    <input 
+                    { formik.touched.descripcion && formik.errors.descripcion ? (
+                        <ErrorCampo>{formik.errors.descripcion}</ErrorCampo>
+                    ) : null }
+
+                    <input
                         className=" bg-gray-800 hover:bg-gray-900 w-full mt-5 p-2 text-white uppercase font-bold rounded-2xl"
-                        type="submit" 
+                        type="submit"
                         value='Agregar Platillo'
                     />
                 </form>
