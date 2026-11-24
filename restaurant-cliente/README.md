@@ -2,7 +2,7 @@
 
 Aplicación web del lado cliente para un sistema de restaurantes, construida con **Vite**, **React 19**, **TypeScript** y **Tailwind CSS v4**.
 
-> Estado: andamiaje inicial. Por ahora la única pantalla es un placeholder; todavía no hay rutas, estado global ni consumo de API.
+> Estado: en desarrollo. Hay navegación con react-router, el formulario de nuevo platillo con Formik + Yup y la app de Firebase inicializada; todavía no hay conexión a Firestore.
 
 ## Stack
 
@@ -16,17 +16,37 @@ Aplicación web del lado cliente para un sistema de restaurantes, construida con
 
 ## Requisitos
 
-- **Node.js** `^20.19.0` o `>=22.12.0` (lo exige Vite 8)
+- **Node.js** `>=22.22.0` (lo exige react-router 8; Vite 8 por sí solo pide `^20.19.0 || >=22.12.0`)
 - **npm**
 
 ## Puesta en marcha
 
 ```bash
 npm install
+cp .env.example .env          # macOS / Linux / Git Bash
+Copy-Item .env.example .env   # Windows PowerShell
 npm run dev
 ```
 
 El servidor de desarrollo queda disponible en <http://localhost:5173>.
+
+## Variables de entorno
+
+La configuración de Firebase se toma de variables de entorno con prefijo `VITE_`. Vite las inyecta en el bundle en tiempo de build, así que **cambiarlas requiere reiniciar el servidor de desarrollo**.
+
+| Variable | Descripción |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | API key del proyecto web |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Dominio de autenticación |
+| `VITE_FIREBASE_PROJECT_ID` | ID del proyecto |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Bucket de Storage |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Sender ID de Cloud Messaging |
+| `VITE_FIREBASE_APP_ID` | ID de la app web |
+| `VITE_FIREBASE_MEASUREMENT_ID` | ID de medición (opcional, solo Analytics) |
+
+`.env` está ignorado por git. `.env.example` sí se versiona y sirve de plantilla. Si falta alguna variable obligatoria, la app falla al arrancar con un mensaje que indica cuál falta.
+
+> Aclaración: el `apiKey` de Firebase web **no es un secreto**. La seguridad depende de las reglas de Firestore y de los dominios autorizados, no de ocultar este valor. Las variables de entorno acá sirven para separar entornos (dev/staging/prod), no para proteger credenciales.
 
 ## Scripts
 
