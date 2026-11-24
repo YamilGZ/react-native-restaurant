@@ -1,7 +1,9 @@
 import { useFormik } from "formik";
 import * as Yup from 'yup';
+import { addDoc, collection } from 'firebase/firestore';
 import ErrorCampo from '../ui/ErrorCampo';
 import { useFirebase } from "../../firebase";
+import { useNavigate } from "react-router";
 
 type FormValues = {
     nombre: string
@@ -16,7 +18,8 @@ const NuevoPlatillo = () => {
     // Context con las operaciones de firebase
     const { firebase } = useFirebase();
 
-    //console.log(firebase)
+    // Hook para redireccionar
+    const navigate = useNavigate();
 
     // validacion y leer los datos del formulario
     const formik = useFormik<FormValues>({
@@ -43,8 +46,18 @@ const NuevoPlatillo = () => {
                 .min(10, 'La Descripción debe ser mas larga')
                 .required('La Descripción es obligatoria'),
         }),
-        onSubmit: datos => {
-            console.log(datos);
+        onSubmit: async platillo => {
+            try {
+                await addDoc(collection(firebase.db, 'productos'), {
+                    ...platillo,
+                    existencia: true,
+                })
+
+                // Redireccionar
+                navigate('/menu');
+            } catch (error) {
+                console.log(error)
+            }
         }
     });
 
