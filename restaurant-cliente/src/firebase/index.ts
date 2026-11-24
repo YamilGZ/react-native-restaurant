@@ -1,6 +1,6 @@
 import firebase from "./firebase";
-import FirebaseContext from "./context";
+import FirebaseContext, { useFirebase } from "./context";
 
-export { FirebaseContext }
+export { FirebaseContext, useFirebase }
 
 export default firebase;

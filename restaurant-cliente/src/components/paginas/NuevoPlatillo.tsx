@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
 import * as Yup from 'yup';
 import ErrorCampo from '../ui/ErrorCampo';
+import { useFirebase } from "../../firebase";
 
 type FormValues = {
     nombre: string
@@ -11,6 +12,11 @@ type FormValues = {
 }
 
 const NuevoPlatillo = () => {
+
+    // Context con las operaciones de firebase
+    const { firebase } = useFirebase();
+
+    //console.log(firebase)
 
     // validacion y leer los datos del formulario
     const formik = useFormik<FormValues>({
