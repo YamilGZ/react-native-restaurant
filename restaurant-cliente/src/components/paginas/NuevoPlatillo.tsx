@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from 'yup';
 import { addDoc, collection } from 'firebase/firestore';
 import ErrorCampo from '../ui/ErrorCampo';
 import { useFirebase } from "../../firebase";
 import { useNavigate } from "react-router";
+import { comprimirImagen } from "../../utils/comprimirImagen";
 
 type FormValues = {
     nombre: string
@@ -20,6 +22,8 @@ const NuevoPlatillo = () => {
 
     // Hook para redireccionar
     const navigate = useNavigate();
+
+    const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
     // validacion y leer los datos del formulario
     const formik = useFormik<FormValues>({
@@ -46,17 +50,31 @@ const NuevoPlatillo = () => {
                 .min(10, 'La Descripción debe ser mas larga')
                 .required('La Descripción es obligatoria'),
         }),
-        onSubmit: async platillo => {
+        onSubmit: async ({ imagen, ...resto }) => {
+            setErrorEnvio(null)
+
             try {
+                const imagenBase64 = imagen instanceof File
+                    ? await comprimirImagen(imagen)
+                    : ''
+
+                // Firestore limita cada documento a 1 MiB
+                if (imagenBase64.length > 900_000) {
+                    throw new Error('La imagen sigue siendo demasiado grande después de comprimir. Probá con otra.')
+                }
+
                 await addDoc(collection(firebase.db, 'productos'), {
-                    ...platillo,
+                    ...resto,
+                    imagen: imagenBase64,
                     existencia: true,
                 })
 
                 // Redireccionar
                 navigate('/menu');
             } catch (error) {
-                console.log(error)
+                setErrorEnvio(
+                    error instanceof Error ? error.message : 'No se pudo guardar el platillo'
+                )
             }
         }
     });
@@ -167,10 +185,13 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.descripcion}</ErrorCampo>
                     ) : null }
 
+                    { errorEnvio ? <ErrorCampo>{errorEnvio}</ErrorCampo> : null }
+
                     <input
-                        className=" bg-gray-800 hover:bg-gray-900 w-full mt-5 p-2 text-white uppercase font-bold rounded-2xl"
+                        className=" bg-gray-800 hover:bg-gray-900 w-full mt-5 p-2 text-white uppercase font-bold rounded-2xl disabled:opacity-50 disabled:cursor-not-allowed"
                         type="submit"
-                        value='Agregar Platillo'
+                        value={formik.isSubmitting ? 'Guardando...' : 'Agregar Platillo'}
+                        disabled={formik.isSubmitting}
                     />
                 </form>
             </div>
