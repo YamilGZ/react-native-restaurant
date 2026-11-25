@@ -98,7 +98,7 @@ function Start-EmulatorIfNeeded {
     $avdName = ($avds | Select-Object -First 1).Trim()
     Write-Host "  Iniciando emulador: $avdName ..." -ForegroundColor Yellow
 
-    Start-Process -FilePath "emulator" -ArgumentList "-avd", $avdName, "-no-snapshot-load" -WindowStyle Normal
+    Start-Process -FilePath "emulator" -ArgumentList "-avd", $avdName, "-no-snapshot-load", "-dns-server", "8.8.8.8" -WindowStyle Normal
 
     Write-Host "  Esperando que el emulador bootee" -ForegroundColor Cyan -NoNewline
     $timer = [Diagnostics.Stopwatch]::StartNew()
