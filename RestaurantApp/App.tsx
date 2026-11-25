@@ -1,45 +1,75 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { Text, View, StyleSheet } from "react-native";
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import DetallePlatillo from './views/DetallePlatillo.js'
+import FormularioPlatillo from './views/FormularioPlatillo.js'
+import Menu from './views/Menu.js'
+import NuevaOrden from './views/NuevaOrden.js'
+import ResumenPedido from './views/ResumenPedido.js'
+import ProgresoPedido from './views/ProgresoPedido.js'
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+const Stack = createNativeStackNavigator()
+
+export default function App() {
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <>
+      <NavigationContainer>
+        <Stack.Navigator
+          screenOptions={{
+            headerStyle: {
+              backgroundColor: '#ffda00'
+            },
+            headerTitleStyle: {
+              fontWeight: 'bold'
+            }
+          }}
+        >
+          <Stack.Screen
+            name="NuevaOrden"
+            component={NuevaOrden}
+            options={{
+              title: 'Nueva Orden'
+            }}
+          />
+          <Stack.Screen
+            name="Menu"
+            component={Menu}
+            options={{
+              title: 'Nuestro Menú'
+            }}
+          />
+          <Stack.Screen
+            name="DetallePlatillo"
+            component={DetallePlatillo}
+            options={{
+              title: 'Detalle Platillo'
+            }}
+          />
+          <Stack.Screen
+            name="FormularioPlatillo"
+            component={FormularioPlatillo}
+            options={{
+              title: 'Ordenar Platillo'
+            }}
+          />
+          <Stack.Screen
+            name="ResumenPedido"
+            component={ResumenPedido}
+            options={{
+              title: 'Resumen Pedido'
+            }}
+          />
+          <Stack.Screen
+            name="ProgresoPedido"
+            component={ProgresoPedido}
+            options={{
+              title: 'Progreso de Pedido'
+            }}
+          />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
