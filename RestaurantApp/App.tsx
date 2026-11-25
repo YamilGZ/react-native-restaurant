@@ -1,6 +1,7 @@
-import { Text, View, StyleSheet } from "react-native";
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import { StatusBar } from "react-native";
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Provider as PaperProvider } from 'react-native-paper';
 
 import DetallePlatillo from './views/DetallePlatillo.js'
 import FormularioPlatillo from './views/FormularioPlatillo.js'
@@ -19,18 +20,22 @@ export default function App() {
 
   return (
     <>
-      <FirebaseState>
-        <PedidoState>
-          <NavigationContainer>
+      <StatusBar barStyle="dark-content" />
+      <PaperProvider>
+        <FirebaseState>
+          <PedidoState>
+            <NavigationContainer>
             <Stack.Navigator
               screenOptions={{
+                animation: 'slide_from_right',
                 headerTitleAlign: 'center',
                 headerStyle: {
                   backgroundColor: '#ffda00'
                 },
                 headerTitleStyle: {
                   fontWeight: 'bold'
-                }
+                },
+                headerTintColor: '#000'
               }}
             >
               <Stack.Screen
@@ -79,6 +84,7 @@ export default function App() {
           </NavigationContainer>
         </PedidoState>
       </FirebaseState>
+    </PaperProvider>
     </>
   );
 }
