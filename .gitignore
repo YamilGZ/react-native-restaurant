@@ -73,3 +73,19 @@ $RECYCLE.BIN/
 ### Builds genericos de apps
 dist-ssr/
 *.local
+
+### React Native
+# Builds y caches de Android
+**/android/app/build
+**/android/build
+**/android/.gradle
+**/.cxx/
+
+# Pods de iOS
+**/ios/Pods/
+
+# Bundle artifacts
+*.jsbundle
+
+# Temporary files created by Metro
+.metro-health-check*
