@@ -8,17 +8,19 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "android:full": "powershell -ExecutionPolicy Bypass -File ./start.ps1",
-    "build:apk": "node -e \"const{spawn}=require('child_process');const path=require('path');const cwd=path.resolve('android');const isWin=process.platform==='win32';const gradlew=path.join(cwd,isWin?'gradlew.bat':'gradlew');const cmd=isWin?'cmd':gradlew;const args=isWin?['/c',gradlew,'assembleRelease']:['assembleRelease'];const build=spawn(cmd,args,{stdio:'inherit',cwd});build.on('close',(code)=>{if(code!==0){console.error('Error en build:',code);process.exit(code);}const src=path.join(cwd,'app','build','outputs','apk','release','app-release.apk');const dst=path.join(cwd,'..','app-restaurant.apk');require('fs').copyFileSync(src,dst);console.log('APK copiada a',dst);});\"",
+    "build:env": "node scripts/build-env.js",
+    "android:full": "node scripts/build-env.js && powershell -ExecutionPolicy Bypass -File ./start.ps1",
+    "build:apk": "node scripts/build-env.js && node -e \"const{spawn}=require('child_process');const path=require('path');const cwd=path.resolve('android');const isWin=process.platform==='win32';const gradlew=path.join(cwd,isWin?'gradlew.bat':'gradlew');const cmd=isWin?'cmd':gradlew;const args=isWin?['/c',gradlew,'assembleRelease']:['assembleRelease'];const build=spawn(cmd,args,{stdio:'inherit',cwd});build.on('close',(code)=>{if(code!==0){console.error('Error en build:',code);process.exit(code);}const src=path.join(cwd,'app','build','outputs','apk','release','app-release.apk');const dst=path.join(cwd,'..','app-restaurant.apk');require('fs').copyFileSync(src,dst);console.log('APK copiada a',dst);});\"",
     "clean:deps": "node -e \"['android/app/build','android/app/.cxx','android/.gradle','android/build','node_modules'].forEach(d=>{try{require('fs').rmSync(d,{recursive:true,force:true});console.log('Eliminado:',d);}catch(e){console.error('Error al eliminar',d,e.message);}})\""
   },
   "dependencies": {
-    "react": "19.2.3",
-    "react-native": "0.87.1",
     "@react-native/new-app-screen": "0.87.1",
-    "react-native-safe-area-context": "^5.5.2",
     "@react-navigation/native": "^7.5.2",
     "@react-navigation/native-stack": "^7.21.1",
+    "firebase": "^13.4.0",
+    "react": "19.2.3",
+    "react-native": "0.87.1",
+    "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.30.1"
   },
   "devDependencies": {
