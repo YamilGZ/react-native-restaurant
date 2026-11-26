@@ -1,8 +1,8 @@
-import { SELECCIONAR_PLATILLO } from '../../types/index';
+import { SELECCIONAR_PRODUCTOS } from '../../types/index';
 
 export default (state, action) => {
     switch (action.type) {
-        case SELECCIONAR_PLATILLO:
+        case SELECCIONAR_PRODUCTOS:
             return {
                 ...state,
                 platillo: action.payload

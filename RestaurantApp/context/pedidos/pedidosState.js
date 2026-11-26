@@ -2,7 +2,7 @@ import React,{ useReducer } from "react";
 
 import PedidoContext from "./pedidosContext";
 import pedidosReducer from "./pedidosReducer";
-import { SELECCIONAR_PLATILLO } from '../../types/index';
+import { SELECCIONAR_PRODUCTOS} from '../../types/index';
 
 const PedidoState = props => {
 
@@ -15,10 +15,10 @@ const PedidoState = props => {
     // use reducer con dispcht para ejecutar las funciones
     const [ state, dispatch ] = useReducer(pedidosReducer, initialState);
 
-    // Seleccionar el platillo que el usuario desea ordenar
+    // Seleccionar el producto que el usuario desea ordenar
     const seleccionarPlatillo = platillo => {
         dispatch({
-            type: SELECCIONAR_PLATILLO,
+            type: SELECCIONAR_PRODUCTOS,
             payload: platillo
         })
     }

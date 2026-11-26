@@ -1,13 +1,20 @@
 import React, { useContext, useEffect, Fragment } from 'react';
 import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity } from 'react-native';
-
-import FirebaseContext from '../context/firebase/firebaseContext';
 import globalStyles from '../styles/global';
+import { useNavigation } from '@react-navigation/native';
+import FirebaseContext from '../context/firebase/firebaseContext';
+import PedidoContext from '../context/pedidos/pedidosContext';
 
 const Menu = () => {
 
     // Context de Firebase
     const { menu, obtenerProductos } = useContext(FirebaseContext);
+
+    // Context de pedido
+    const { seleccionarPlatillo } = useContext(PedidoContext);
+
+    // Hook para redireccionar
+    const navigation = useNavigation();
 
     useEffect(() => {
         obtenerProductos();
@@ -46,6 +53,13 @@ const Menu = () => {
                             <TouchableOpacity
                                 style={styles.item}
                                 activeOpacity={0.8}
+                                onPress={ () => {
+                                    // Eliminar algunas propiedades del platillo
+                                    const { existencia, ...platillo2 } = platillo;
+
+                                    seleccionarPlatillo(platillo2);
+                                    navigation.navigate("DetallePlatillo");
+                                }}
                             >
                                 <Image
                                     source={{ uri: imagen }}
