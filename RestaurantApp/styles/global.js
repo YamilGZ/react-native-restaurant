@@ -4,6 +4,10 @@ const globalStyles = StyleSheet.create({
     container: {
         flex: 1
     },
+    contenedor: {
+        flex: 1,
+        backgroundColor: '#FFF'
+    },
     contenido: {
         marginHorizontal: '2.5%',
         flex: 1

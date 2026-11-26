@@ -1,23 +1,116 @@
-import { Text } from "react-native";
-import { useContext, useEffect } from "react";
-import FirebaseContext from "../context/firebase/firebaseContext";
+import React, { useContext, useEffect, Fragment } from 'react';
+import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity } from 'react-native';
+
+import FirebaseContext from '../context/firebase/firebaseContext';
+import globalStyles from '../styles/global';
 
 const Menu = () => {
 
-    // context de Firebase
+    // Context de Firebase
     const { menu, obtenerProductos } = useContext(FirebaseContext);
 
     useEffect(() => {
         obtenerProductos();
-
     }, []);
-    console.log(menu)
 
-    return ( 
-    <>
-        <Text>Menu</Text>
-    </>
+    const mostrarHeading = (categoria, i) => {
+        if (!menu || menu.length === 0) return null;
+
+        if (i > 0) {
+            const categoriaAnterior = menu[i - 1].categoria;
+            if (categoriaAnterior !== categoria) {
+                return (
+                    <View style={styles.separador}>
+                        <Text style={styles.separadorTexto}>{categoria}</Text>
+                    </View>
+                )
+            }
+        } else {
+            return (
+                <View style={styles.separador}>
+                    <Text style={styles.separadorTexto}>{categoria}</Text>
+                </View>
+            )
+        }
+    }
+
+    return (
+        <ScrollView style={globalStyles.contenedor}>
+            <View style={{ backgroundColor: '#FFF' }}>
+                {(menu || []).map((platillo, i) => {
+                    const { imagen, nombre, descripcion, categoria, precio, id } = platillo;
+
+                    return (
+                        <Fragment key={id}>
+                            {mostrarHeading(categoria, i)}
+                            <TouchableOpacity
+                                style={styles.item}
+                                activeOpacity={0.8}
+                            >
+                                <Image
+                                    source={{ uri: imagen }}
+                                    style={styles.imagen}
+                                />
+                                <View style={styles.body}>
+                                    <Text style={styles.nombre}>{nombre}</Text>
+                                    <Text
+                                        style={styles.descripcion}
+                                        numberOfLines={2}
+                                    >
+                                        {descripcion}
+                                    </Text>
+                                    <Text style={styles.precio}>Precio: $ {precio}</Text>
+                                </View>
+                            </TouchableOpacity>
+                        </Fragment>
+                    )
+                })}
+            </View>
+        </ScrollView>
     );
 }
- 
+
+const styles = StyleSheet.create({
+    separador: {
+        backgroundColor: '#000',
+        paddingVertical: 8,
+        paddingHorizontal: 16,
+    },
+    separadorTexto: {
+        color: '#FFDA00',
+        fontWeight: 'bold',
+        textTransform: 'uppercase',
+    },
+    item: {
+        flexDirection: 'row',
+        padding: 16,
+        alignItems: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: '#E0E0E0',
+    },
+    imagen: {
+        width: 80,
+        height: 80,
+        borderRadius: 4,
+    },
+    body: {
+        flex: 1,
+        marginLeft: 16,
+    },
+    nombre: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#000',
+    },
+    descripcion: {
+        fontSize: 14,
+        color: '#666',
+        marginVertical: 4,
+    },
+    precio: {
+        fontSize: 14,
+        color: '#000',
+    },
+});
+
 export default Menu;

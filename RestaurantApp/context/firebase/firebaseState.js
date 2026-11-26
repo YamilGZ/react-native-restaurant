@@ -4,7 +4,6 @@ import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import firebase from '../../firebase'
 import FirebaseReducer from "./firebaseReducer";
 import FirebaseContext from "./firebaseContext";
-
 import { OBTENER_PRODUCTOS_EXITO } from '../../types/index'
 
 const FirebaseState = props => {
@@ -35,6 +34,9 @@ const FirebaseState = props => {
                     ...doc.data()
                 }
             });
+
+            // ordenar por categoria
+            platillos = platillos.sort((a, b) => a.categoria.localeCompare(b.categoria));
 
             // tenemos resultados 
             dispatch({
