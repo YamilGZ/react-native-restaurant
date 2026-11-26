@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, BackHandler } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Text } from 'react-native-paper';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -35,6 +35,15 @@ const ProgresoPedido = () => {
             obtenerProducto();
         }
     }, [idpedido]);
+
+    // Bloquear el botón de retroceso físico de Android
+    useEffect(() => {
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+            return true;
+        });
+
+        return () => backHandler.remove();
+    }, []);
 
     // Countdown: actualiza el tiempo restante cada segundo
     useEffect(() => {
@@ -87,7 +96,10 @@ const ProgresoPedido = () => {
                         <Button
                             mode="contained"
                             style={[ globalStyles.boton, { marginTop: 100 } ]}
-                            onPress={() => navigation.navigate('NuevaOrden')}
+                            onPress={() => navigation.reset({
+                                index: 0,
+                                routes: [{ name: 'NuevaOrden' }],
+                            })}
                         >
                             <Text style={globalStyles.botonTexto}>Comenzar Una Orden Nueva</Text>
                         </Button>

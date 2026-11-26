@@ -64,8 +64,11 @@ const FormularioPlatillo = () => {
 
                         guardarPedido(pedido);
 
-                        // Navegar hacia el Resumen
-                        navigation.navigate("ResumenPedido");
+                        // Navegar hacia el Resumen sin posibilidad de volver atrás
+                        navigation.reset({
+                            index: 0,
+                            routes: [{ name: 'ResumenPedido' }],
+                        });
                     }, 
                 },
                 {

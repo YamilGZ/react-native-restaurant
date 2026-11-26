@@ -74,14 +74,16 @@ export default function App() {
                 name="ResumenPedido"
                 component={ResumenPedido}
                 options={{
-                  title: 'Resumen del Pedido'
+                  title: 'Resumen del Pedido',
+                  headerBackVisible: false
                 }}
               />
               <Stack.Screen
                 name="ProgresoPedido"
                 component={ProgresoPedido}
                 options={{
-                  title: 'Progreso de Pedido'
+                  title: 'Progreso de Pedido',
+                  headerBackVisible: false
                 }}
               />
             </Stack.Navigator>
