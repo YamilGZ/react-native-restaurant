@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, Fragment } from 'react';
-import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useContext, useEffect, useState, Fragment } from 'react';
+import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import globalStyles from '../styles/global';
 import { useNavigation } from '@react-navigation/native';
 import FirebaseContext from '../context/firebase/firebaseContext';
@@ -16,9 +16,19 @@ const Menu = () => {
     // Hook para redireccionar
     const navigation = useNavigation();
 
+    // State para el spinner de carga
+    const [ cargando, guardarCargando ] = useState(true);
+
     useEffect(() => {
         obtenerProductos();
     }, []);
+
+    // Ocultar spinner cuando lleguen los productos
+    useEffect(() => {
+        if ((menu || []).length > 0) {
+            guardarCargando(false);
+        }
+    }, [menu]);
 
     const mostrarHeading = (categoria, i) => {
         if (!menu || menu.length === 0) return null;
@@ -43,6 +53,11 @@ const Menu = () => {
 
     return (
         <ScrollView style={globalStyles.contenedor}>
+            {cargando ? (
+                <View style={styles.cargando}>
+                    <ActivityIndicator size="large" color="#000" />
+                </View>
+            ) : (
             <View style={{ backgroundColor: '#FFF' }}>
                 {(menu || []).map((platillo, i) => {
                     const { imagen, nombre, descripcion, categoria, precio, id } = platillo;
@@ -80,11 +95,18 @@ const Menu = () => {
                     )
                 })}
             </View>
+            )}
         </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
+    cargando: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: 400,
+    },
     separador: {
         backgroundColor: '#000',
         paddingVertical: 8,
