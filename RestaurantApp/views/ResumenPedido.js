@@ -50,17 +50,14 @@ const ResumenPedido = () => {
                         console.log(pedidoObj);
 
                         try {
-                            const docRef = await addDoc(collection(firebase.db, 'ordenes'), pedidoObj);
-                            pedidoRealizado(docRef.id);
+                            const pedido = await addDoc(collection(firebase.db, 'ordenes'), pedidoObj);
+                            pedidoRealizado(pedido.id);
 
                             // redireccionar a progreso
                             navigation.navigate("ProgresoPedido")
                         } catch (error) {
                             console.log(error);
                         }
-
-
-                      
                     }
                 }, 
                 { text: 'Cancelar', style: 'cancel'}

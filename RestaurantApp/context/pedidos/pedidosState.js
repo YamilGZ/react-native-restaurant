@@ -17,6 +17,7 @@ const PedidoState = props => {
         pedido: [],
         platillo: null,
         total: 0,
+        idpedido: ''
     }
 
     // use reducer con dispcht para ejecutar las funciones
@@ -67,6 +68,7 @@ const PedidoState = props => {
                 pedido: state.pedido,
                 platillo: state.platillo,
                 total: state.total,
+                idpedido: state.idpedido,
                 seleccionarPlatillo,
                 guardarPedido,
                 mostrarResumen,
