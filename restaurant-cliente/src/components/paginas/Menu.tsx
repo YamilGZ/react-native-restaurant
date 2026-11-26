@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router'
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useFirebase } from '../../firebase';
-import Platillo from './Platillo';
+import Platillo from '../ui/Platillo';
 
 // Tipado del documento que se lee de la colección 'productos' de Firestore.
 // Se agrega 'id' porque no viene en doc.data(); lo tomamos de doc.id.
