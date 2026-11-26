@@ -1,11 +1,57 @@
-import { Text } from "react-native";
+import React, { useContext } from 'react';
+import { View, Image, ScrollView, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { Button, Card, Text } from 'react-native-paper';
+
+import globalStyles from '../styles/global';
+import PedidoContext from '../context/pedidos/pedidosContext';
 
 const DetallePlatillo = () => {
-    return ( 
-    <>
-        <Text>DetallePlatillo</Text>
-    </>
+
+    // Pedido context
+    const { platillo } = useContext(PedidoContext);
+    const { nombre, imagen, descripcion, precio } = platillo;
+
+    // Redireccionar
+    const navigation = useNavigation();
+
+    return (
+        <View style={globalStyles.contenedor}>
+            <ScrollView style={globalStyles.contenido}>
+                <Text variant="headlineLarge" style={globalStyles.titulo}>{nombre}</Text>
+
+                <Card style={styles.card}>
+                    <Card.Content>
+                        <Image style={globalStyles.imagen} source={{ uri: imagen }} />
+
+                        <Text style={{ marginTop: 20 }}>{descripcion}</Text>
+                        <Text style={globalStyles.cantidad}>Precio: $ {precio}</Text>
+                    </Card.Content>
+                </Card>
+            </ScrollView>
+
+            <View style={styles.footer}>
+                <Button
+                    mode="contained"
+                    style={globalStyles.boton}
+                    onPress={() => navigation.navigate('FormularioPlatillo')}
+                >
+                    <Text style={globalStyles.botonTexto}>Ordenar Platillo</Text>
+                </Button>
+            </View>
+        </View>
     );
 }
- 
+
+const styles = StyleSheet.create({
+    card: {
+        marginBottom: 20,
+    },
+    footer: {
+        padding: 16,
+        backgroundColor: '#FFF',
+        marginBottom: 40
+    },
+});
+
 export default DetallePlatillo;
