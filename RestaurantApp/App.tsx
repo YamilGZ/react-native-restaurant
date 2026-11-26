@@ -10,6 +10,9 @@ import NuevaOrden from './views/NuevaOrden.js'
 import ResumenPedido from './views/ResumenPedido.js'
 import ProgresoPedido from './views/ProgresoPedido.js'
 
+// componentes
+import BotonResumen from './components/ui/BotonResumen.js';
+
 // import state de context
 import FirebaseState from './context/firebase/firebaseState.js';
 import PedidoState from './context/pedidos/pedidosState.js';
@@ -49,7 +52,8 @@ export default function App() {
                 name="Menu"
                 component={Menu}
                 options={{
-                  title: 'Nuestro Menú'
+                  title: 'Nuestro Menú',
+                  headerRight: props => <BotonResumen />
                 }}
               />
               <Stack.Screen
@@ -70,7 +74,7 @@ export default function App() {
                 name="ResumenPedido"
                 component={ResumenPedido}
                 options={{
-                  title: 'Resumen Pedido'
+                  title: 'Resumen del Pedido'
                 }}
               />
               <Stack.Screen

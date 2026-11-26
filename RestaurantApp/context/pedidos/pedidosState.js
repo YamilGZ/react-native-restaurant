@@ -4,7 +4,10 @@ import PedidoContext from "./pedidosContext";
 import pedidosReducer from "./pedidosReducer";
 import { 
     SELECCIONAR_PRODUCTOS,
-    CONFIRMAR_ORDENAR_PLATILLO
+    CONFIRMAR_ORDENAR_PLATILLO,
+    MOSTRAR_RESUMEN,
+    ELIMINAR_PRODUCTO,
+    PEDIDO_ORDENADO
 } from '../../types/index';
 
 const PedidoState = props => {
@@ -12,7 +15,8 @@ const PedidoState = props => {
     // crear state inicial
     const initialState = {
         pedido: [],
-        platillo: null
+        platillo: null,
+        total: 0,
     }
 
     // use reducer con dispcht para ejecutar las funciones
@@ -34,13 +38,40 @@ const PedidoState = props => {
         })
     }
 
+    // Muestra el total a pagar en el resumen
+    const mostrarResumen = total => {
+        dispatch({
+            type: MOSTRAR_RESUMEN,
+            payload: total
+        })
+    }
+
+    // Elimina un articulo del carrito
+    const eliminarProducto = id => {
+        dispatch({
+            type: ELIMINAR_PRODUCTO,
+            payload: id
+        })
+    }
+
+    const pedidoRealizado = id => {
+        dispatch({
+            type: PEDIDO_ORDENADO,
+            payload: id
+        })
+    }
+
     return (
         <PedidoContext.Provider
             value={{
                 pedido: state.pedido,
                 platillo: state.platillo,
+                total: state.total,
                 seleccionarPlatillo,
-                guardarPedido
+                guardarPedido,
+                mostrarResumen,
+                eliminarProducto,
+                pedidoRealizado
             }}
         >
             {props.children}

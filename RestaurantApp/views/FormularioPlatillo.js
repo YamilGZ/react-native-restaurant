@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     icono: {
         fontSize: 40,
         color: '#FFF',
-        fontWeight: 'bold',
+        fontWeight: '600',
     },
     input: {
         height: 80,
