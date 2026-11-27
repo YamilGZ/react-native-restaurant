@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
 import { useFirebase } from "../../firebase";
+import { pluralizarNombre } from "../../utils/pluralizar";
 
 // Tipado de cada platillo dentro de una orden.
 type PlatilloEnOrden = {
@@ -38,8 +39,17 @@ const Orden = ({ orden }: OrdenProps) => {
 
     /**
      * Guarda el tiempo de entrega definido en Firestore.
+     *
+     * Valida que sea un número entero mayor a 0 antes de escribir.
+     * El 0 se reserva para "sin tiempo asignado", por eso no es un valor válido.
      */
     const definirTiempo = async (id: string) => {
+        // Validación: el tiempo de entrega debe ser mayor a 0.
+        if (!Number.isInteger(tiempoentrega) || tiempoentrega <= 0) {
+            console.error("El tiempo de entrega debe ser mayor a 0");
+            return;
+        }
+
         try {
             await updateDoc(doc(firebase.db, "ordenes", id), {
                 tiempoentrega,
@@ -62,56 +72,90 @@ const Orden = ({ orden }: OrdenProps) => {
         }
     };
 
+    // Indica si la orden aún no tiene tiempo de entrega asignado.
+    const esPendiente = orden.tiempoentrega === 0
+
     return (
         <div className="sm:w-1/2 lg:w-1/3 px-2 mb-4">
-            <div className="p-3 shadow-md bg-white rounded">
-                <h1 className="text-yellow-600 text-lg font-bold">{orden.id}</h1>
+            {/** Contenedor de la tarjeta con fondo gris y borde según estado. */}
+            <div
+                className={`p-5 shadow-md rounded-lg border-4 bg-gray-200 ${
+                    esPendiente ? 'border-yellow-400' : 'border-green-400'
+                }`}
+            >
+                {/** Encabezado: ID de la orden. */}
+                <h2 className="text-yellow-600 text-lg font-bold mb-3 wrap-break-word">
+                    {orden.id}
+                </h2>
 
-                {orden.orden.map((platillo, index) => (
-                    <p key={index} className="text-gray-600">
-                        {platillo.cantidad} {platillo.nombre}
-                    </p>
-                ))}
+                {/** Listado de platillos con separación entre cada uno. */}
+                <ul className="space-y-2 mb-4">
+                    {orden.orden.map((platillo, index) => {
+                        // Si la cantidad es mayor a 1, pluraliza el nombre en español.
+                        const nombreMostrado = platillo.cantidad > 1
+                            ? pluralizarNombre(platillo.nombre)
+                            : platillo.nombre
 
-                <p className="text-gray-700 font-bold">Total a Pagar: ${orden.total}</p>
+                        return (
+                            <li key={index} className="text-gray-600">
+                                <span className="font-bold text-gray-800">{platillo.cantidad}</span>{" "}
+                                {nombreMostrado}
+                            </li>
+                        )
+                    })}
+                </ul>
 
+                {/** Total de la orden. */}
+                <p className="text-gray-700 font-bold text-lg mb-4">
+                    Total a Pagar: ${orden.total}
+                </p>
+
+                {/** Formulario para definir el tiempo de entrega. */}
                 {orden.tiempoentrega === 0 && (
-                    <div className="mb-4">
-                        <label className="block text-gray-700 text-sm font-bold mb-2">
-                            Tiempo de Entrega
-                        </label>
+                    <div className="space-y-4">
+                        <label className="block">
+                            <span className="block text-gray-700 text-sm font-bold mb-2">
+                                Tiempo de Entrega
+                            </span>
 
-                        <input
-                            type="number"
-                            className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                            min="1"
-                            max="20"
-                            placeholder="20"
-                            value={tiempoentrega}
-                            onChange={(e) => guardarTiempoEntrega(parseInt(e.target.value) || 0)}
-                        />
+                            {/** Select con opciones fijas de tiempo de entrega. */}
+                            <select
+                                className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight shadow-sm cursor-pointer focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                                value={String(tiempoentrega)}
+                                onChange={(e) => guardarTiempoEntrega(parseInt(e.target.value, 10) || 0)}
+                            >
+                                <option value="0">Seleccione el tiempo</option>
+                                <option value="5">5 minutos</option>
+                                <option value="10">10 minutos</option>
+                                <option value="15">15 minutos</option>
+                                <option value="20">20 minutos</option>
+                            </select>
+                        </label>
 
                         <button
                             onClick={() => definirTiempo(orden.id)}
                             type="button"
-                            className="bg-gray-800 hover:bg-gray-900 w-full mt-5 p-2 text-white uppercase font-bold rounded"
+                            disabled={tiempoentrega === 0}
+                            className="bg-gray-800 hover:bg-gray-900 w-full p-2 text-white uppercase font-bold rounded cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Definir Tiempo
                         </button>
                     </div>
                 )}
 
+                {/** Tiempo de entrega ya definido. */}
                 {orden.tiempoentrega > 0 && (
-                    <p className="text-gray-700">
+                    <p className="text-gray-700 mb-4">
                         Tiempo de Entrega:
                         <span className="font-bold"> {orden.tiempoentrega} Minutos</span>
                     </p>
                 )}
 
+                {/** Botón para marcar la orden como lista. */}
                 {!orden.completado && orden.tiempoentrega > 0 && (
                     <button
                         type="button"
-                        className="bg-blue-800 hover:bg-blue-700 w-full mt-5 p-2 text-white uppercase font-bold rounded"
+                        className="bg-blue-800 hover:bg-blue-700 w-full p-2 text-white uppercase font-bold rounded cursor-pointer"
                         onClick={() => completarOrden(orden.id)}
                     >
                         Marcar como lista

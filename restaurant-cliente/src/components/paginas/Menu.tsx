@@ -89,16 +89,18 @@ const Menu = () => {
 
         {/**
          * Renderizado condicional:
-         *  - Mientras carga: mensaje de carga.
+         *  - Mientras carga: spinner.
          *  - Si no hay productos: mensaje informativo.
-         *  - Si hay productos: grilla de tarjetas.
+         *  - Si hay productos: grilla responsiva.
+         *
+         * Grilla: 1 columna en móvil, 2 en tablet (md), 3 en escritorio (xl).
          */}
         {cargando ? (
             <Spinner texto="Cargando menú..." />
         ) : productos.length === 0 ? (
             <p className="text-gray-600 text-center">No hay platillos aún.</p>
         ) : (
-            <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {productos.map(producto => (
                     <Platillo
                         key={producto.id}

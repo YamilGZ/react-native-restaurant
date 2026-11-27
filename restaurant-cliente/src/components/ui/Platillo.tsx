@@ -18,8 +18,8 @@ type PlatilloProps = {
 /**
  * Componente Platillo.
  *
- * Muestra una tarjeta individual con la información del platillo y un selector
- * para cambiar su disponibilidad en Firestore en tiempo real.
+ * Muestra una tarjeta vertical con la imagen del platillo arriba,
+ * los datos debajo y un selector para cambiar su disponibilidad en Firestore.
  */
 const Platillo = ({ platillo }: PlatilloProps) => {
 
@@ -51,57 +51,45 @@ const Platillo = ({ platillo }: PlatilloProps) => {
     };
 
     return (
-        <div className="w-full px-3 mb-4">
-            <div className="p-5 shadow-md bg-white">
-                <div className="lg:flex">
-                    {/** Columna izquierda: imagen y selector de existencia. */}
-                    <div className="lg:w-5/12 xl:w-3/12">
-                        <img
-                            src={imagen}
-                            alt={`Imagen de ${nombre}`}
-                            className="w-full h-48 object-cover rounded"
-                        />
+        <div className="flex flex-col bg-white rounded-lg shadow overflow-hidden border border-gray-200">
+            {/** Imagen del platillo: misma altura para todas las tarjetas. */}
+            <img
+                src={imagen}
+                alt={`Imagen de ${nombre}`}
+                className="w-full h-48 object-cover"
+                loading="lazy"
+            />
 
-                        <div className="sm:flex sm:-mx-2 pl-2">
-                            <label className="block mt-5 sm:w-2/4">
-                                <span className="block text-gray-800 mb-2">Existencia</span>
+            {/** Datos del platillo. */}
+            <div className="p-4 flex flex-col flex-1">
+                <h2 className="font-bold text-xl text-yellow-600 mb-2">{nombre}</h2>
 
-                                {/**
-                                 * El value está controlado por el valor actual de Firestore.
-                                 * Cada cambio dispara actualizarDisponibilidad(), que actualiza
-                                 * el documento; onSnapshot en Menu.tsx se encarga de refrescar
-                                 * automáticamente todas las tarjetas afectadas.
-                                 */}
-                                <select
-                                    className="bg-white shadow appearance-none border rounded w-full py-2 px-3 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-200"
-                                    value={String(existencia)}
-                                    ref={existenciaRef}
-                                    onChange={actualizarDisponibilidad}
-                                >
-                                    <option value="true">Disponible</option>
-                                    <option value="false">No Disponible</option>
-                                </select>
-                            </label>
-                        </div>
-                    </div>
+                <p className="text-sm text-gray-500 uppercase mb-2">{categoria.toUpperCase()}</p>
 
-                    {/** Columna derecha: datos del platillo. */}
-                    <div className="lg:w-7/12 xl:w-9/12 pl-5">
-                        <p className="font-bold text-2xl text-yellow-600 mb-4">{nombre}</p>
+                <p className="text-gray-600 text-sm mb-3 flex-1">{descripcion}</p>
 
-                        <p className="text-gray-600 mb-4">
-                            Categoría:{" "}
-                            <span className="text-gray-700 font-bold">{categoria.toUpperCase()}</span>
-                        </p>
+                <p className="text-gray-800 font-bold text-lg mb-4">${precio}</p>
 
-                        <p className="text-gray-600 mb-4">{descripcion}</p>
+                {/** Selector de existencia. */}
+                <label className="block">
+                    <span className="block text-gray-700 text-sm font-bold mb-1">Existencia</span>
 
-                        <p className="text-gray-600 mb-4">
-                            Precio:{" "}
-                            <span className="text-gray-700 font-bold">${precio}</span>
-                        </p>
-                    </div>
-                </div>
+                    {/**
+                     * El value está controlado por el valor actual de Firestore.
+                     * Cada cambio dispara actualizarDisponibilidad(), que actualiza
+                     * el documento; onSnapshot en Menu.tsx se encarga de refrescar
+                     * automáticamente todas las tarjetas afectadas.
+                     */}
+                    <select
+                        className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        value={String(existencia)}
+                        ref={existenciaRef}
+                        onChange={actualizarDisponibilidad}
+                    >
+                        <option value="true">Disponible</option>
+                        <option value="false">No Disponible</option>
+                    </select>
+                </label>
             </div>
         </div>
     );
