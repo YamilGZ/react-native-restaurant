@@ -44,6 +44,10 @@ const Menu = () => {
                 <View style={styles.cargando}>
                     <ActivityIndicator size="large" color="#000" />
                 </View>
+            ) : (menu || []).length === 0 ? (
+                <View style={styles.cargando}>
+                    <Text style={styles.vacio}>No hay platillos disponibles por ahora.</Text>
+                </View>
             ) : (
             <View style={styles.lista}>
                 {(menu || []).map((platillo, i) => {
@@ -90,6 +94,12 @@ const Menu = () => {
 const styles = StyleSheet.create({
     lista: {
         backgroundColor: '#FFF',
+    },
+    vacio: {
+        fontSize: 16,
+        color: '#666',
+        textAlign: 'center',
+        paddingHorizontal: 20,
     },
     cargando: {
         flex: 1,

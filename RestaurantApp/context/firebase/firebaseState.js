@@ -38,8 +38,8 @@ const FirebaseState = props => {
                 ...doc.data()
             }));
 
-            // ordenar por categoria
-            platillos.sort((a, b) => a.categoria.localeCompare(b.categoria));
+            // ordenar por categoria (tolerante a documentos sin el campo)
+            platillos.sort((a, b) => (a.categoria ?? '').localeCompare(b.categoria ?? ''));
 
             dispatch({
                 type: OBTENER_PRODUCTOS_EXITO,

@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet, BackHandler } from 'react-native';
+import { View, ScrollView, StyleSheet, BackHandler } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Text } from 'react-native-paper';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -107,7 +107,7 @@ const ProgresoPedido = () => {
     if (!idpedido) {
         return (
             <View style={globalStyles.contenedor}>
-                <View style={[ globalStyles.contenido, styles.contenidoCentrado ]}>
+                <ScrollView contentContainerStyle={styles.scrollContenido}>
                     <Text style={styles.centrado}>No hay un pedido activo.</Text>
                     <Text style={styles.centrado}>Crea una nueva orden para comenzar.</Text>
 
@@ -121,14 +121,15 @@ const ProgresoPedido = () => {
                     >
                         <Text style={globalStyles.botonTexto}>Crear Nueva Orden</Text>
                     </Button>
-                </View>
+                </ScrollView>
             </View>
         )
     }
 
     return (
         <View style={globalStyles.contenedor}>
-            <View style={[ globalStyles.contenido, styles.contenidoCentrado ]}>
+            {/* ScrollView para que la lista de platillos no se corte en pantallas chicas */}
+            <ScrollView contentContainerStyle={styles.scrollContenido}>
                 { tiempo === 0 && !completado && (
                     <>
                         <Text style={styles.centrado}>Hemos recibido tu orden...</Text>
@@ -171,14 +172,17 @@ const ProgresoPedido = () => {
                         </Button>
                     </>
                 )}
-            </View>
+            </ScrollView>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    contenidoCentrado: {
+    scrollContenido: {
+        flexGrow: 1,
         marginTop: 50,
+        paddingHorizontal: '2.5%',
+        paddingBottom: 40,
     },
     centrado: {
         textAlign: 'center',
