@@ -1,0 +1,20 @@
+[build]
+  base = "restaurant-cliente"
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  # Estas variables se sobreescriben en Netlify (Site settings > Build & deploy > Environment)
+  # con los valores del proyecto de Firebase. Se declaran vacías para documentar cuáles necesita el build.
+  VITE_FIREBASE_API_KEY = ""
+  VITE_FIREBASE_AUTH_DOMAIN = ""
+  VITE_FIREBASE_PROJECT_ID = ""
+  VITE_FIREBASE_STORAGE_BUCKET = ""
+  VITE_FIREBASE_MESSAGING_SENDER_ID = ""
+  VITE_FIREBASE_APP_ID = ""
+  VITE_FIREBASE_MEASUREMENT_ID = ""
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
