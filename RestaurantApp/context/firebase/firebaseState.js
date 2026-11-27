@@ -19,6 +19,10 @@ const FirebaseState = props => {
     // Indica si la primera lectura del menú todavía no terminó
     const [ cargando, guardarCargando ] = useState(true);
 
+    // Mensaje de error de lectura. Sin esto, un fallo de reglas o de red se
+    // muestra igual que un menú vacío.
+    const [ error, guardarError ] = useState(null);
+
     /**
      * Se suscribe una sola vez a los productos disponibles en Firestore.
      *
@@ -26,6 +30,8 @@ const FirebaseState = props => {
      * - Se desuscribe al desmontar para no acumular listeners
      *   (antes se creaba uno nuevo en cada llamada a obtenerProductos).
      * - cargando pasa a false con la primera respuesta, incluso si el menú está vacío.
+     * - si la lectura falla, 'error' queda con un mensaje para que la pantalla
+     *   no lo muestre como un menú vacío.
      */
     useEffect(() => {
         const productosRef = collection(firebase.db, 'productos');
@@ -46,9 +52,11 @@ const FirebaseState = props => {
                 payload: platillos
             });
 
+            guardarError(null);
             guardarCargando(false);
-        }, (error) => {
-            console.error('Error al leer el menú:', error);
+        }, (err) => {
+            console.error('Error al leer el menú:', err);
+            guardarError('No se pudo cargar el menú. Revisa tu conexión e inténtalo de nuevo.');
             guardarCargando(false);
         });
 
@@ -60,6 +68,7 @@ const FirebaseState = props => {
             value={{
                 menu: state.menu,
                 cargando,
+                error,
                 firebase
             }}
         >

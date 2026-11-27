@@ -94,10 +94,13 @@ const esPlatilloValido = (item: unknown): item is PlatilloEnOrden => {
 
     const { cantidad, nombre } = item as Partial<PlatilloEnOrden>
 
+    // La app móvil acota la cantidad a 1-10; un 0, un negativo o una fracción
+    // solo puede venir de un documento editado a mano.
     return typeof nombre === 'string' &&
         nombre.trim() !== '' &&
         typeof cantidad === 'number' &&
-        Number.isFinite(cantidad)
+        Number.isInteger(cantidad) &&
+        cantidad > 0
 }
 
 /**

@@ -43,6 +43,13 @@ const ProgresoPedido = () => {
     // Platillos de la orden, para mostrarlos junto al estado
     const [ items, guardarItems ] = useState([]);
 
+    // Mensaje de error de lectura o de orden inexistente. Sin esto la pantalla
+    // se quedaba esperando el tiempo de entrega para siempre.
+    const [ error, guardarError ] = useState(null);
+
+    // Cambia de valor para volver a suscribirse cuando el cliente reintenta
+    const [ reintento, guardarReintento ] = useState(0);
+
     // Escuchar cambios de la orden en Firestore
     useEffect(() => {
         // Sin id de pedido no hay nada que escuchar
@@ -52,20 +59,28 @@ const ProgresoPedido = () => {
 
         // Se guarda el unsubscribe para cancelar la escucha al desmontar
         const unsubscribe = onSnapshot(ordenRef, (docSnapshot) => {
-            if (docSnapshot.exists()) {
-                const data = docSnapshot.data();
-                guardarTiempo(data.tiempoentrega);
-                guardarCompletado(data.completado);
-                guardarCreado(data.creado ?? null);
-                guardarTiempoInicio(data.tiempoinicio ?? null);
-                guardarItems(data.orden ?? []);
+            // El documento pudo borrarse o el id quedó viejo: sin este aviso
+            // la pantalla seguiría esperando el tiempo de entrega para siempre.
+            if (!docSnapshot.exists()) {
+                guardarError('No encontramos su orden.');
+                return;
             }
-        }, (error) => {
-            console.error('Error al leer la orden:', error);
+
+            const data = docSnapshot.data();
+
+            guardarError(null);
+            guardarTiempo(data.tiempoentrega);
+            guardarCompletado(data.completado);
+            guardarCreado(data.creado ?? null);
+            guardarTiempoInicio(data.tiempoinicio ?? null);
+            guardarItems(data.orden ?? []);
+        }, (err) => {
+            console.error('Error al leer la orden:', err);
+            guardarError('No se pudo leer su orden. Revisa tu conexión e inténtalo de nuevo.');
         });
 
         return unsubscribe;
-    }, [idpedido]);
+    }, [idpedido, reintento]);
 
     // Bloquear el botón de retroceso físico de Android
     useEffect(() => {
@@ -127,6 +142,44 @@ const ProgresoPedido = () => {
                         })}
                     >
                         <Text style={globalStyles.botonTexto}>Crear Nueva Orden</Text>
+                    </Button>
+                </ScrollView>
+            </View>
+        )
+    }
+
+    // No se pudo leer la orden o el documento no existe
+    if (error) {
+        return (
+            <View style={globalStyles.contenedor}>
+                <ScrollView contentContainerStyle={styles.scrollContenido}>
+                    <Text style={styles.centrado}>{error}</Text>
+                    <Text style={styles.centrado}>
+                        Podés volver a intentarlo o comenzar una orden nueva.
+                    </Text>
+
+                    <Button
+                        mode="contained"
+                        style={[ globalStyles.boton, styles.botonFinal ]}
+                        onPress={() => {
+                            // Al limpiar el error y cambiar el reintento se
+                            // vuelve a crear la suscripción a Firestore.
+                            guardarError(null);
+                            guardarReintento(reintentoActual => reintentoActual + 1);
+                        }}
+                    >
+                        <Text style={globalStyles.botonTexto}>Volver a Intentar</Text>
+                    </Button>
+
+                    <Button
+                        mode="text"
+                        style={styles.botonSecundario}
+                        onPress={() => navigation.reset({
+                            index: 0,
+                            routes: [{ name: 'NuevaOrden' }],
+                        })}
+                    >
+                        <Text style={globalStyles.botonTexto}>Crear Una Orden Nueva</Text>
                     </Button>
                 </ScrollView>
             </View>
@@ -196,6 +249,9 @@ const styles = StyleSheet.create({
     },
     botonFinal: {
         marginTop: 40,
+    },
+    botonSecundario: {
+        marginTop: 12,
     },
     tiempo: {
         marginBottom: 20,

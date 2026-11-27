@@ -7,9 +7,9 @@ import PedidoContext from '../context/pedidos/pedidosContext';
 
 const Menu = () => {
 
-    // Context de Firebase: el menú y el estado de carga vienen del Provider,
-    // que se encarga de suscribirse y desuscribirse de Firestore.
-    const { menu, cargando } = useContext(FirebaseContext);
+    // Context de Firebase: el menú, el estado de carga y el error vienen del
+    // Provider, que se encarga de suscribirse y desuscribirse de Firestore.
+    const { menu, cargando, error } = useContext(FirebaseContext);
 
     // Context de pedido
     const { seleccionarPlatillo } = useContext(PedidoContext);
@@ -43,6 +43,10 @@ const Menu = () => {
             {cargando ? (
                 <View style={styles.cargando}>
                     <ActivityIndicator size="large" color="#000" />
+                </View>
+            ) : error ? (
+                <View style={styles.cargando}>
+                    <Text style={styles.error}>{error}</Text>
                 </View>
             ) : (menu || []).length === 0 ? (
                 <View style={styles.cargando}>
@@ -98,6 +102,12 @@ const styles = StyleSheet.create({
     vacio: {
         fontSize: 16,
         color: '#666',
+        textAlign: 'center',
+        paddingHorizontal: 20,
+    },
+    error: {
+        fontSize: 16,
+        color: '#b91c1c',
         textAlign: 'center',
         paddingHorizontal: 20,
     },

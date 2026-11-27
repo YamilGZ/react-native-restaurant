@@ -151,7 +151,12 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.nombre}</ErrorCampo>
                     ) : null }
 
-                    {/** Campo: Precio. */}
+                    {/**
+                     * Campo: Precio.
+                     * step="any" desactiva la validación nativa del paso: con 0.01
+                     * el navegador frenaba valores como 20.555 con su propio
+                     * mensaje, y sin step volvía al paso 1 y rompía los decimales.
+                     */}
                     <div className="mb-4">
                         <label htmlFor="precio" className="block text-gray-700 text-sm font-bold mb-2">Precio</label>
                         <input
@@ -160,7 +165,7 @@ const NuevoPlatillo = () => {
                             id="precio"
                             name="precio"
                             placeholder="$20"
-                            step='0.01'
+                            step='any'
                             value={formik.values.precio}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
