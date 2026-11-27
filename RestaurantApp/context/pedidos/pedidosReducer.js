@@ -3,6 +3,7 @@ import {
     CONFIRMAR_ORDENAR_PLATILLO,
     MOSTRAR_RESUMEN,
     ELIMINAR_PRODUCTO,
+    ACTUALIZAR_CANTIDAD,
     PEDIDO_ORDENADO
 } from '../../types'
 
@@ -24,17 +25,40 @@ export default (state,action) => {
                 total: action.payload
             }
         case ELIMINAR_PRODUCTO: {
-            // Elimina solo la primera línea que coincida con el id.
-            // Si el mismo platillo se agregó dos veces, antes se borraban ambas.
-            const indice = state.pedido.findIndex( articulo => articulo.id === action.payload );
+            // El payload es la posición de la línea en el carrito, no el id.
+            // Con el id, un platillo agregado dos veces borraba siempre la primera.
+            const indice = action.payload;
 
-            if (indice === -1) {
+            if (indice < 0 || indice >= state.pedido.length) {
                 return state;
             }
 
             return {
                 ...state,
                 pedido: state.pedido.filter( (_, i) => i !== indice )
+            }
+        }
+        case ACTUALIZAR_CANTIDAD: {
+            // Cambia la cantidad de una línea del carrito y recalcula su total.
+            // El total del pedido se recalcula solo en ResumenPedido, que suma
+            // el total de cada línea.
+            const { indice, cantidad } = action.payload;
+            const articulo = state.pedido[indice];
+
+            if (!articulo) {
+                return state;
+            }
+
+            return {
+                ...state,
+                pedido: state.pedido.map( (item, i) => i === indice
+                    ? {
+                        ...item,
+                        cantidad,
+                        total: Number(item.precio) * cantidad
+                    }
+                    : item
+                )
             }
         }
         case PEDIDO_ORDENADO:

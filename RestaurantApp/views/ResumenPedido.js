@@ -6,12 +6,13 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
+import SelectorCantidad from '../components/ui/SelectorCantidad';
 import firebase from '../firebase';
 
 const ResumenPedido = () => {
 
     // Context de pedido
-    const { pedido, total, mostrarResumen, eliminarProducto, pedidoRealizado } = useContext(PedidoContext);
+    const { pedido, total, mostrarResumen, eliminarProducto, actualizarCantidad, pedidoRealizado } = useContext(PedidoContext);
 
     // Hook para redireccionar
     const navigation = useNavigation();
@@ -98,8 +99,9 @@ const ResumenPedido = () => {
         )
     }
 
-    // Elimina un producto del arreglo de pedido
-    const confirmarEliminacion = id => {
+    // Elimina un producto del arreglo de pedido.
+    // Se identifica por su posición: el mismo platillo puede estar dos veces.
+    const confirmarEliminacion = indice => {
         Alert.alert(
             '¿Deseas eliminar este artículo?',
             'Una vez eliminado no se puede recuperar',
@@ -108,12 +110,18 @@ const ResumenPedido = () => {
                     text: 'Confirmar',
                     onPress: () => {
                         // Eliminar del state
-                        eliminarProducto(id);
+                        eliminarProducto(indice);
                     }
-                }, 
+                },
                 { text: 'Cancelar', style: 'cancel'}
             ]
         )
+    }
+
+    // Cambia la cantidad de un artículo ya agregado.
+    // El reducer recalcula su total y el useEffect de arriba recalcula el total a pagar.
+    const cambiarCantidad = (indice, cantidad) => {
+        actualizarCantidad(indice, cantidad);
     }
 
     return (
@@ -128,22 +136,40 @@ const ResumenPedido = () => {
                 )}
 
                 {pedido.map((platillo, i) => {
-                    const { cantidad, nombre, imagen, id, precio } = platillo;
+                    const { cantidad, nombre, imagen, id, precio, total: subtotal } = platillo;
                     return (
-                        <View key={id + i} style={styles.item}>
+                        <View key={`${id}-${i}`} style={styles.item}>
                             <Image
                                 style={styles.imagen}
                                 source={{ uri: imagen }}
                             />
                             <View style={styles.body}>
                                 <Text style={styles.nombre}>{nombre}</Text>
-                                <Text style={styles.texto}>Cantidad: {cantidad}</Text>
-                                <Text style={styles.texto}>Precio: $ {precio}</Text>
+
+                                {/* Editar la cantidad sin volver a pedir el mismo platillo */}
+                                <View style={styles.filaCantidad}>
+                                    <Text style={[styles.texto, styles.etiquetaCantidad]}>Cantidad:</Text>
+                                    <SelectorCantidad
+                                        compacto
+                                        cantidad={cantidad}
+                                        onCambiar={ (nueva) => cambiarCantidad(i, nueva) }
+                                    />
+                                </View>
+
+                                {/* Bloque de precios: unitario en gris y subtotal
+                                    en negrita, separados para que no se confundan */}
+                                <View style={styles.detallePrecio}>
+                                    <Text style={styles.precio}>Precio unitario: $ {precio}</Text>
+
+                                    {cantidad > 1 && (
+                                        <Text style={styles.subtotal}>Subtotal: $ {subtotal}</Text>
+                                    )}
+                                </View>
 
                                 <Button
                                     mode="contained"
                                     style={styles.botonEliminar}
-                                    onPress={ () => confirmarEliminacion(id) }
+                                    onPress={ () => confirmarEliminacion(i) }
                                 >
                                     <Text style={[globalStyles.botonTexto, styles.textoBlanco]}>Eliminar</Text>
                                 </Button>
@@ -210,15 +236,36 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
         color: '#000',
-        marginBottom: 4,
+        marginBottom: 10,
     },
     texto: {
         fontSize: 14,
         color: '#666',
         marginBottom: 2,
     },
+    filaCantidad: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 14,
+    },
+    etiquetaCantidad: {
+        marginRight: 10,
+        marginBottom: 0,
+    },
+    detallePrecio: {
+        gap: 6,
+    },
+    precio: {
+        fontSize: 13,
+        color: '#666',
+    },
+    subtotal: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#000',
+    },
     botonEliminar: {
-        marginTop: 12,
+        marginTop: 18,
         backgroundColor: '#d32f2f',
     },
     botonSeguir: {

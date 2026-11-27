@@ -1,10 +1,11 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, TextInput, ScrollView, StyleSheet, Pressable, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Text } from 'react-native-paper';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
+import SelectorCantidad from '../components/ui/SelectorCantidad';
 
 const FormularioPlatillo = () => {
 
@@ -27,20 +28,6 @@ const FormularioPlatillo = () => {
     // Sin platillo seleccionado no hay nada que mostrar
     if (!platillo) {
         return null;
-    }
-
-    // Incrementar cantidad (máximo 10)
-    const incrementarUno = () => {
-        if (cantidad < 10) {
-            guardarCantidad(cantidad + 1);
-        }
-    }
-
-    // Decrementar cantidad (mínimo 1)
-    const decrementarUno = () => {
-        if (cantidad > 1) {
-            guardarCantidad(cantidad - 1);
-        }
     }
 
     // Confirma si la orden es correcta
@@ -82,37 +69,12 @@ const FormularioPlatillo = () => {
             <ScrollView style={globalStyles.contenido}>
                 <Text style={globalStyles.titulo}>Cantidad</Text>
 
-                <View style={styles.grid}>
-                    <View style={styles.col}>
-                        <Pressable
-                            style={styles.botonCantidad}
-                            android_ripple={{ color: '#333' }}
-                            onPress={() => decrementarUno()}
-                        >
-                            <Text style={styles.icono}>-</Text>
-                        </Pressable>
-                    </View>
-
-                    <View style={styles.col}>
-                        <TextInput
-                            style={styles.input}
-                            value={cantidad.toString()}
-                            keyboardType="numeric"
-                            editable={false}
-                            pointerEvents="none"
-                        />
-                    </View>
-
-                    <View style={styles.col}>
-                        <Pressable
-                            style={styles.botonCantidad}
-                            android_ripple={{ color: '#333' }}
-                            onPress={() => incrementarUno()}
-                        >
-                            <Text style={styles.icono}>+</Text>
-                        </Pressable>
-                    </View>
-                </View>
+                {/* Control compartido con el resumen del pedido:
+                    límites y estilo definidos en un solo lugar */}
+                <SelectorCantidad
+                    cantidad={cantidad}
+                    onCambiar={guardarCantidad}
+                />
 
                 <Text style={globalStyles.cantidad}>Subtotal: $ {total}</Text>
             </ScrollView>
@@ -131,37 +93,6 @@ const FormularioPlatillo = () => {
 }
 
 const styles = StyleSheet.create({
-    grid: {
-        flexDirection: 'row',
-        alignItems: 'stretch',
-        justifyContent: 'space-between',
-        marginVertical: 20,
-    },
-    col: {
-        flex: 1,
-        marginHorizontal: 5,
-    },
-    botonCantidad: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#000',
-        borderRadius: 8,
-    },
-    icono: {
-        fontSize: 40,
-        color: '#FFF',
-        fontWeight: '600',
-    },
-    input: {
-        height: 80,
-        textAlign: 'center',
-        fontSize: 20,
-        borderWidth: 1,
-        borderColor: '#E0E0E0',
-        borderRadius: 4,
-        backgroundColor: '#FFF',
-    },
     footer: {
         padding: 16,
         backgroundColor: '#FFF',

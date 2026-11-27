@@ -7,6 +7,7 @@ import {
     CONFIRMAR_ORDENAR_PLATILLO,
     MOSTRAR_RESUMEN,
     ELIMINAR_PRODUCTO,
+    ACTUALIZAR_CANTIDAD,
     PEDIDO_ORDENADO
 } from '../../types/index';
 
@@ -50,11 +51,19 @@ const PedidoState = props => {
         })
     }, [])
 
-    // Elimina un articulo del carrito
-    const eliminarProducto = useCallback(id => {
+    // Elimina un articulo del carrito por su posición en la lista
+    const eliminarProducto = useCallback(indice => {
         dispatch({
             type: ELIMINAR_PRODUCTO,
-            payload: id
+            payload: indice
+        })
+    }, [])
+
+    // Cambia la cantidad de una línea del carrito (editar el pedido)
+    const actualizarCantidad = useCallback((indice, cantidad) => {
+        dispatch({
+            type: ACTUALIZAR_CANTIDAD,
+            payload: { indice, cantidad }
         })
     }, [])
 
@@ -75,6 +84,7 @@ const PedidoState = props => {
         guardarPedido,
         mostrarResumen,
         eliminarProducto,
+        actualizarCantidad,
         pedidoRealizado
     }), [
         state.pedido,
@@ -85,6 +95,7 @@ const PedidoState = props => {
         guardarPedido,
         mostrarResumen,
         eliminarProducto,
+        actualizarCantidad,
         pedidoRealizado
     ])
 
