@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useRef } from 'react';
-import { View, Image, ScrollView, StyleSheet, Alert, BackHandler } from 'react-native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { View, Image, ScrollView, StyleSheet, Alert, BackHandler, Modal, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Text } from 'react-native-paper';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -19,6 +19,9 @@ const ResumenPedido = () => {
 
     // Evita enviar la orden dos veces si se presiona Confirmar repetidamente
     const enviandoRef = useRef(false);
+
+    // Muestra el spinner mientras Firestore escribe la orden
+    const [enviando, guardarEnviando] = useState(false);
 
     // Recalcula el total cada vez que cambia el pedido
     useEffect(() => {
@@ -57,6 +60,9 @@ const ResumenPedido = () => {
                         if (enviandoRef.current) return;
                         enviandoRef.current = true;
 
+                        // Muestra el overlay mientras se escribe en Firestore
+                        guardarEnviando(true);
+
                         // Se descarta la imagen de cada ítem antes de guardar:
                         // va en base64 y haría que el documento supere el límite
                         // de 1 MiB de Firestore. La orden solo necesita id, nombre,
@@ -85,6 +91,9 @@ const ResumenPedido = () => {
                         } catch (error) {
                             console.error('Error al guardar la orden:', error);
                             enviandoRef.current = false;
+
+                            // Se oculta el overlay para que el usuario pueda reintentar
+                            guardarEnviando(false);
 
                             // Aviso visible: antes el fallo solo quedaba en consola
                             Alert.alert(
@@ -201,6 +210,26 @@ const ResumenPedido = () => {
                     <Text style={globalStyles.botonTexto}>Ordenar Pedido</Text>
                 </Button>
             </View>
+
+            {/* Capa de carga: cubre la pantalla y bloquea los toques mientras
+                Firestore escribe la orden, que puede tardar unos segundos */}
+            <Modal
+                visible={enviando}
+                transparent
+                animationType="fade"
+                statusBarTranslucent
+                onRequestClose={ () => { /* bloquea el botón atrás de Android */ } }
+            >
+                <View style={styles.overlay}>
+                    {/* Tarjeta oscura: separa el aviso del contenido de
+                        fondo para que el spinner y el texto se lean bien */}
+                    <View style={styles.cargando}>
+                        {/* Tamaño fijo en dp: "large" se veía demasiado chico */}
+                        <ActivityIndicator size={56} color="#FFF" />
+                        <Text style={styles.overlayTexto}>Enviando su pedido...</Text>
+                    </View>
+                </View>
+            </Modal>
         </View>
     );
 }
@@ -276,6 +305,26 @@ const styles = StyleSheet.create({
         padding: 16,
         backgroundColor: '#FFF',
         marginBottom: 40,
+    },
+    overlay: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        // Oscurece el resumen de fondo sin ocultarlo del todo
+        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    },
+    cargando: {
+        alignItems: 'center',
+        gap: 18,
+        paddingVertical: 28,
+        paddingHorizontal: 36,
+        borderRadius: 16,
+        backgroundColor: '#1C1C1C',
+    },
+    overlayTexto: {
+        color: '#FFF',
+        fontSize: 16,
+        fontWeight: '600',
     },
 });
 
