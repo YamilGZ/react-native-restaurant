@@ -6,6 +6,7 @@ import { Button, Text } from 'react-native-paper';
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
 import SelectorCantidad from '../components/ui/SelectorCantidad';
+import { calcularTotalLinea, crearLineaId } from '../utils/pedido';
 
 const FormularioPlatillo = () => {
 
@@ -22,7 +23,7 @@ const FormularioPlatillo = () => {
     // Recalcula el total cada vez que cambia el precio o la cantidad.
     // Se usa platillo?.precio porque platillo puede ser null si no se seleccionó nada.
     useEffect(() => {
-        guardarTotal((platillo?.precio ?? 0) * cantidad);
+        guardarTotal(calcularTotalLinea(platillo?.precio ?? 0, cantidad));
     }, [platillo, cantidad]);
 
     // Sin platillo seleccionado no hay nada que mostrar
@@ -41,10 +42,13 @@ const FormularioPlatillo = () => {
                     onPress: () => {
                         // Almacenar el pedido al pedido principal.
                         // La imagen se conserva aquí porque el resumen la muestra.
+                        // lineaId identifica la línea del carrito (dos cafés
+                        // pueden ser dos líneas distintas del mismo platillo).
                         const pedido = {
                             ...platillo,
                             cantidad,
-                            total
+                            total,
+                            lineaId: crearLineaId()
                         }
 
                         guardarPedido(pedido);

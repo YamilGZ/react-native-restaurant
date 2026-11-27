@@ -2,17 +2,20 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, Image, ScrollView, StyleSheet, Alert, BackHandler, Modal, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Text } from 'react-native-paper';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
 import SelectorCantidad from '../components/ui/SelectorCantidad';
 import firebase from '../firebase';
 
+// Tiempo máximo que el overlay de carga puede quedar visible (20 segundos)
+const TIEMPO_MAXIMO_ENVIO = 20000;
+
 const ResumenPedido = () => {
 
-    // Context de pedido
-    const { pedido, total, mostrarResumen, eliminarProducto, actualizarCantidad, pedidoRealizado } = useContext(PedidoContext);
+    // Context de pedido. El total lo mantiene el reducer junto con el carrito.
+    const { pedido, total, eliminarProducto, actualizarCantidad, pedidoRealizado } = useContext(PedidoContext);
 
     // Hook para redireccionar
     const navigation = useNavigation();
@@ -20,14 +23,33 @@ const ResumenPedido = () => {
     // Evita enviar la orden dos veces si se presiona Confirmar repetidamente
     const enviandoRef = useRef(false);
 
+    // Documento de la orden en curso. Se crea antes de escribir y se reutiliza
+    // al reintentar: el id lo genera el cliente, así que un segundo intento
+    // sobrescribe la misma orden en lugar de crear una nueva si el primero
+    // llegó a guardarse.
+    const ordenRef = useRef(null);
+
     // Muestra el spinner mientras Firestore escribe la orden
     const [enviando, guardarEnviando] = useState(false);
 
-    // Recalcula el total cada vez que cambia el pedido
+    // Referencia al temporizador que limita cuánto puede durar el overlay
+    const temporizadorRef = useRef(null);
+
+    // Si la pantalla se desmonta con el temporizador armado, se cancela
     useEffect(() => {
-        const nuevoTotal = pedido.reduce((acumulado, articulo) => acumulado + articulo.total, 0);
-        mostrarResumen(nuevoTotal);
-    }, [pedido, mostrarResumen]);
+        return () => {
+            if (temporizadorRef.current) {
+                clearTimeout(temporizadorRef.current);
+            }
+        };
+    }, []);
+
+    const cancelarTemporizador = () => {
+        if (temporizadorRef.current) {
+            clearTimeout(temporizadorRef.current);
+            temporizadorRef.current = null;
+        }
+    }
 
     // Bloquear el botón de retroceso físico de Android
     useEffect(() => {
@@ -63,11 +85,26 @@ const ResumenPedido = () => {
                         // Muestra el overlay mientras se escribe en Firestore
                         guardarEnviando(true);
 
-                        // Se descarta la imagen de cada ítem antes de guardar:
-                        // va en base64 y haría que el documento supere el límite
-                        // de 1 MiB de Firestore. La orden solo necesita id, nombre,
-                        // precio, cantidad y total.
-                        const orden = pedido.map(({ imagen, ...item }) => item);
+                        // Sin conexión, la escritura de Firestore queda pendiente
+                        // y no resuelve ni falla: pasado el plazo se libera la
+                        // pantalla para que el usuario no quede encerrado.
+                        temporizadorRef.current = setTimeout(() => {
+                            temporizadorRef.current = null;
+                            enviandoRef.current = false;
+                            guardarEnviando(false);
+
+                            Alert.alert(
+                                'El envío está tardando más de lo esperado',
+                                'Revisa tu conexión e inténtalo de nuevo.'
+                            );
+                        }, TIEMPO_MAXIMO_ENVIO);
+
+                        // Se descartan la imagen de cada ítem y el id interno
+                        // de la línea antes de guardar: la imagen va en base64
+                        // y haría que el documento supere el límite de 1 MiB de
+                        // Firestore. La orden solo necesita id, nombre, precio,
+                        // cantidad y total.
+                        const orden = pedido.map(({ imagen, lineaId, ...item }) => item);
 
                         // crear un objeto
                         const pedidoObj = {
@@ -79,8 +116,19 @@ const ResumenPedido = () => {
                             creado: serverTimestamp()
                         }
 
+                        // Se reutiliza la referencia si ya había un envío
+                        // pendiente, para que el reintento no duplique la orden
+                        if (!ordenRef.current) {
+                            ordenRef.current = doc(collection(firebase.db, 'ordenes'));
+                        }
+
+                        const pedidoRef = ordenRef.current;
+
                         try {
-                            const pedidoRef = await addDoc(collection(firebase.db, 'ordenes'), pedidoObj);
+                            await setDoc(pedidoRef, pedidoObj);
+
+                            cancelarTemporizador();
+                            ordenRef.current = null;
                             pedidoRealizado(pedidoRef.id);
 
                             // redireccionar a progreso sin posibilidad de volver atrás
@@ -90,6 +138,8 @@ const ResumenPedido = () => {
                             });
                         } catch (error) {
                             console.error('Error al guardar la orden:', error);
+
+                            cancelarTemporizador();
                             enviandoRef.current = false;
 
                             // Se oculta el overlay para que el usuario pueda reintentar
@@ -127,12 +177,6 @@ const ResumenPedido = () => {
         )
     }
 
-    // Cambia la cantidad de un artículo ya agregado.
-    // El reducer recalcula su total y el useEffect de arriba recalcula el total a pagar.
-    const cambiarCantidad = (indice, cantidad) => {
-        actualizarCantidad(indice, cantidad);
-    }
-
     return (
         <View style={globalStyles.contenedor}>
             <ScrollView style={globalStyles.contenido}>
@@ -145,9 +189,9 @@ const ResumenPedido = () => {
                 )}
 
                 {pedido.map((platillo, i) => {
-                    const { cantidad, nombre, imagen, id, precio, total: subtotal } = platillo;
+                    const { cantidad, nombre, imagen, precio, total: subtotal, lineaId } = platillo;
                     return (
-                        <View key={`${id}-${i}`} style={styles.item}>
+                        <View key={lineaId} style={styles.item}>
                             <Image
                                 style={styles.imagen}
                                 source={{ uri: imagen }}
@@ -161,7 +205,7 @@ const ResumenPedido = () => {
                                     <SelectorCantidad
                                         compacto
                                         cantidad={cantidad}
-                                        onCambiar={ (nueva) => cambiarCantidad(i, nueva) }
+                                        onCambiar={ (nueva) => actualizarCantidad(i, nueva) }
                                     />
                                 </View>
 
@@ -220,10 +264,18 @@ const ResumenPedido = () => {
                 statusBarTranslucent
                 onRequestClose={ () => { /* bloquea el botón atrás de Android */ } }
             >
-                <View style={styles.overlay}>
+                {/* accessibilityViewIsModal hace que el lector de pantalla
+                    ignore el resumen que queda detrás del aviso */}
+                <View style={styles.overlay} accessibilityViewIsModal>
                     {/* Tarjeta oscura: separa el aviso del contenido de
                         fondo para que el spinner y el texto se lean bien */}
-                    <View style={styles.cargando}>
+                    <View
+                        style={styles.cargando}
+                        accessible
+                        accessibilityRole="progressbar"
+                        accessibilityLiveRegion="polite"
+                        accessibilityLabel="Enviando su pedido"
+                    >
                         {/* Tamaño fijo en dp: "large" se veía demasiado chico */}
                         <ActivityIndicator size={56} color="#FFF" />
                         <Text style={styles.overlayTexto}>Enviando su pedido...</Text>

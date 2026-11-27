@@ -1,11 +1,20 @@
 import {
     SELECCIONAR_PRODUCTOS,
     CONFIRMAR_ORDENAR_PLATILLO,
-    MOSTRAR_RESUMEN,
     ELIMINAR_PRODUCTO,
     ACTUALIZAR_CANTIDAD,
     PEDIDO_ORDENADO
 } from '../../types'
+
+import { calcularTotalLinea, limitarCantidad } from '../../utils/pedido';
+
+/**
+ * Suma el total de cada línea del carrito.
+ * El total se recalcula acá, junto con cada cambio del pedido, para que
+ * nunca quede un render mostrando un total viejo.
+ */
+const calcularTotalPedido = pedido =>
+    pedido.reduce((acumulado, articulo) => acumulado + (Number(articulo.total) || 0), 0);
 
 export default (state,action) => {
     switch (action.type) {
@@ -14,16 +23,15 @@ export default (state,action) => {
                 ...state,
                 platillo: action.payload
             }
-        case CONFIRMAR_ORDENAR_PLATILLO:
+        case CONFIRMAR_ORDENAR_PLATILLO: {
+            const pedido = [...state.pedido, action.payload];
+
             return {
                 ...state,
-                pedido: [...state.pedido, action.payload]
+                pedido,
+                total: calcularTotalPedido(pedido)
             }
-        case MOSTRAR_RESUMEN:
-            return {
-                ...state,
-                total: action.payload
-            }
+        }
         case ELIMINAR_PRODUCTO: {
             // El payload es la posición de la línea en el carrito, no el id.
             // Con el id, un platillo agregado dos veces borraba siempre la primera.
@@ -33,15 +41,16 @@ export default (state,action) => {
                 return state;
             }
 
+            const pedido = state.pedido.filter( (_, i) => i !== indice );
+
             return {
                 ...state,
-                pedido: state.pedido.filter( (_, i) => i !== indice )
+                pedido,
+                total: calcularTotalPedido(pedido)
             }
         }
         case ACTUALIZAR_CANTIDAD: {
-            // Cambia la cantidad de una línea del carrito y recalcula su total.
-            // El total del pedido se recalcula solo en ResumenPedido, que suma
-            // el total de cada línea.
+            // Cambia la cantidad de una línea del carrito (editar el pedido).
             const { indice, cantidad } = action.payload;
             const articulo = state.pedido[indice];
 
@@ -49,16 +58,22 @@ export default (state,action) => {
                 return state;
             }
 
+            // El reducer no confía en el caller: ajusta la cantidad a 1-10
+            const cantidadValida = limitarCantidad(cantidad);
+
+            const pedido = state.pedido.map( (item, i) => i === indice
+                ? {
+                    ...item,
+                    cantidad: cantidadValida,
+                    total: calcularTotalLinea(item.precio, cantidadValida)
+                }
+                : item
+            );
+
             return {
                 ...state,
-                pedido: state.pedido.map( (item, i) => i === indice
-                    ? {
-                        ...item,
-                        cantidad,
-                        total: Number(item.precio) * cantidad
-                    }
-                    : item
-                )
+                pedido,
+                total: calcularTotalPedido(pedido)
             }
         }
         case PEDIDO_ORDENADO:

@@ -1,10 +1,7 @@
 import React from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 
-// Límites compartidos por todas las pantallas que editan cantidad.
-// Nunca baja de 1: para quitar el artículo está el botón Eliminar.
-export const CANTIDAD_MINIMA = 1;
-export const CANTIDAD_MAXIMA = 10;
+import { CANTIDAD_MINIMA, CANTIDAD_MAXIMA } from '../../utils/pedido';
 
 /**
  * Selector de cantidad con botones - y +.

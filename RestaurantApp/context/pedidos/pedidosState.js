@@ -5,7 +5,6 @@ import pedidosReducer from "./pedidosReducer";
 import {
     SELECCIONAR_PRODUCTOS,
     CONFIRMAR_ORDENAR_PLATILLO,
-    MOSTRAR_RESUMEN,
     ELIMINAR_PRODUCTO,
     ACTUALIZAR_CANTIDAD,
     PEDIDO_ORDENADO
@@ -43,14 +42,6 @@ const PedidoState = props => {
         })
     }, [])
 
-    // Muestra el total a pagar en el resumen
-    const mostrarResumen = useCallback(total => {
-        dispatch({
-            type: MOSTRAR_RESUMEN,
-            payload: total
-        })
-    }, [])
-
     // Elimina un articulo del carrito por su posición en la lista
     const eliminarProducto = useCallback(indice => {
         dispatch({
@@ -82,7 +73,6 @@ const PedidoState = props => {
         idpedido: state.idpedido,
         seleccionarPlatillo,
         guardarPedido,
-        mostrarResumen,
         eliminarProducto,
         actualizarCantidad,
         pedidoRealizado
@@ -93,7 +83,6 @@ const PedidoState = props => {
         state.idpedido,
         seleccionarPlatillo,
         guardarPedido,
-        mostrarResumen,
         eliminarProducto,
         actualizarCantidad,
         pedidoRealizado
