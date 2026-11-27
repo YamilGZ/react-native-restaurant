@@ -35,6 +35,9 @@ const ProgresoPedido = () => {
     const [ tiempoRestante, guardarTiempoRestante ] = useState(0);
     const [ creado, guardarCreado ] = useState(null);
 
+    // Platillos de la orden, para mostrarlos junto al estado
+    const [ items, guardarItems ] = useState([]);
+
     // Escuchar cambios de la orden en Firestore
     useEffect(() => {
         // Sin id de pedido no hay nada que escuchar
@@ -49,6 +52,7 @@ const ProgresoPedido = () => {
                 guardarTiempo(data.tiempoentrega);
                 guardarCompletado(data.completado);
                 guardarCreado(data.creado ?? null);
+                guardarItems(data.orden ?? []);
             }
         }, (error) => {
             console.error('Error al leer la orden:', error);
@@ -141,7 +145,18 @@ const ProgresoPedido = () => {
 
                 { completado && (
                     <>
-                        <Text variant="headlineLarge" style={styles.textoCompletado}>Orden Lista</Text>
+                        <Text variant="headlineLarge" style={styles.textoCompletado}>Su Orden</Text>
+
+                        {/* Lista de lo pedido, con cantidades */}
+                        <View style={styles.lista}>
+                            {items.map((item, i) => (
+                                <Text key={i} style={styles.itemOrden}>
+                                    {item.cantidad} x {item.nombre}
+                                </Text>
+                            ))}
+                        </View>
+
+                        <Text variant="headlineLarge" style={styles.textoLista}>Esta Lista</Text>
                         <Text variant="headlineSmall" style={styles.textoCompletado}>Por favor, pase a recoger su pedido</Text>
 
                         <Button
@@ -169,7 +184,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     botonFinal: {
-        marginTop: 100,
+        marginTop: 40,
     },
     tiempo: {
         marginBottom: 20,
@@ -181,6 +196,22 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         textTransform: 'uppercase',
         marginBottom: 20,
+    },
+    textoLista: {
+        textAlign: 'center',
+        textTransform: 'uppercase',
+        marginTop: 30,
+        marginBottom: 20,
+    },
+    lista: {
+        marginTop: 20,
+        paddingHorizontal: 30,
+    },
+    itemOrden: {
+        fontSize: 18,
+        textAlign: 'center',
+        color: '#000',
+        marginBottom: 8,
     }
 });
 
