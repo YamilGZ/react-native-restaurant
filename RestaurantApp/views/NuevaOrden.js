@@ -8,7 +8,7 @@ const NuevaOrden = () => {
     const navigation = useNavigation();
 
     return (
-        <View style={[globalStyles.container, globalStyles.contenido, styles.contenido]}>
+        <View style={[globalStyles.contenedor, globalStyles.contenido, styles.contenido]}>
             <Button
                 mode="contained"
                 style={globalStyles.boton}
