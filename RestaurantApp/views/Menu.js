@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, Fragment } from 'react';
+import React, { useContext, Fragment } from 'react';
 import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import globalStyles from '../styles/global';
 import { useNavigation } from '@react-navigation/native';
@@ -7,28 +7,15 @@ import PedidoContext from '../context/pedidos/pedidosContext';
 
 const Menu = () => {
 
-    // Context de Firebase
-    const { menu, obtenerProductos } = useContext(FirebaseContext);
+    // Context de Firebase: el menú y el estado de carga vienen del Provider,
+    // que se encarga de suscribirse y desuscribirse de Firestore.
+    const { menu, cargando } = useContext(FirebaseContext);
 
     // Context de pedido
     const { seleccionarPlatillo } = useContext(PedidoContext);
 
     // Hook para redireccionar
     const navigation = useNavigation();
-
-    // State para el spinner de carga
-    const [ cargando, guardarCargando ] = useState(true);
-
-    useEffect(() => {
-        obtenerProductos();
-    }, []);
-
-    // Ocultar spinner cuando lleguen los productos
-    useEffect(() => {
-        if ((menu || []).length > 0) {
-            guardarCargando(false);
-        }
-    }, [menu]);
 
     const mostrarHeading = (categoria, i) => {
         if (!menu || menu.length === 0) return null;
@@ -58,7 +45,7 @@ const Menu = () => {
                     <ActivityIndicator size="large" color="#000" />
                 </View>
             ) : (
-            <View style={{ backgroundColor: '#FFF' }}>
+            <View style={styles.lista}>
                 {(menu || []).map((platillo, i) => {
                     const { imagen, nombre, descripcion, categoria, precio, id } = platillo;
 
@@ -101,6 +88,9 @@ const Menu = () => {
 }
 
 const styles = StyleSheet.create({
+    lista: {
+        backgroundColor: '#FFF',
+    },
     cargando: {
         flex: 1,
         justifyContent: 'center',

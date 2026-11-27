@@ -23,11 +23,20 @@ export default (state,action) => {
                 ...state,
                 total: action.payload
             }
-        case ELIMINAR_PRODUCTO:
+        case ELIMINAR_PRODUCTO: {
+            // Elimina solo la primera línea que coincida con el id.
+            // Si el mismo platillo se agregó dos veces, antes se borraban ambas.
+            const indice = state.pedido.findIndex( articulo => articulo.id === action.payload );
+
+            if (indice === -1) {
+                return state;
+            }
+
             return {
                 ...state,
-                pedido: state.pedido.filter( articulo => articulo.id !== action.payload )
+                pedido: state.pedido.filter( (_, i) => i !== indice )
             }
+        }
         case PEDIDO_ORDENADO:
             return {
                 ...state,

@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { View, Image, ScrollView, StyleSheet, Pressable, Alert, BackHandler } from 'react-native';
+import { View, Image, ScrollView, StyleSheet, Alert, BackHandler } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Text } from 'react-native-paper';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
@@ -19,9 +19,11 @@ const ResumenPedido = () => {
     // Evita enviar la orden dos veces si se presiona Confirmar repetidamente
     const enviandoRef = useRef(false);
 
+    // Recalcula el total cada vez que cambia el pedido
     useEffect(() => {
-        calcularTotal();
-    }, [pedido]);
+        const nuevoTotal = pedido.reduce((acumulado, articulo) => acumulado + articulo.total, 0);
+        mostrarResumen(nuevoTotal);
+    }, [pedido, mostrarResumen]);
 
     // Bloquear el botón de retroceso físico de Android
     useEffect(() => {
@@ -31,14 +33,6 @@ const ResumenPedido = () => {
 
         return () => backHandler.remove();
     }, []);
-
-    const calcularTotal = () => {
-        let nuevoTotal = 0;
-        nuevoTotal = pedido.reduce( (nuevoTotal, articulo) => nuevoTotal + articulo.total, 0);
-
-        mostrarResumen(nuevoTotal)
-
-    }
 
     // redirecciona a Progreso pedido
     const progresoPedido = () => {
@@ -62,18 +56,25 @@ const ResumenPedido = () => {
                         if (enviandoRef.current) return;
                         enviandoRef.current = true;
 
+                        // Se descarta la imagen de cada ítem antes de guardar:
+                        // va en base64 y haría que el documento supere el límite
+                        // de 1 MiB de Firestore. La orden solo necesita id, nombre,
+                        // precio, cantidad y total.
+                        const orden = pedido.map(({ imagen, ...item }) => item);
+
                         // crear un objeto
                         const pedidoObj = {
                             tiempoentrega: 0,
                             completado: false,
                             total: Number(total),
-                            orden: pedido, // array
-                            creado: Date.now()
+                            orden, // array sin imágenes
+                            // Timestamp del servidor: la web lo lee con .toMillis() para ordenar
+                            creado: serverTimestamp()
                         }
 
                         try {
-                            const pedido = await addDoc(collection(firebase.db, 'ordenes'), pedidoObj);
-                            pedidoRealizado(pedido.id);
+                            const pedidoRef = await addDoc(collection(firebase.db, 'ordenes'), pedidoObj);
+                            pedidoRealizado(pedidoRef.id);
 
                             // redireccionar a progreso sin posibilidad de volver atrás
                             navigation.reset({
@@ -81,8 +82,14 @@ const ResumenPedido = () => {
                                 routes: [{ name: 'ProgresoPedido' }],
                             });
                         } catch (error) {
-                            console.log(error);
+                            console.error('Error al guardar la orden:', error);
                             enviandoRef.current = false;
+
+                            // Aviso visible: antes el fallo solo quedaba en consola
+                            Alert.alert(
+                                'No se pudo enviar el pedido',
+                                'Revisa tu conexión e inténtalo de nuevo.'
+                            );
                         }
                     }
                 },
@@ -115,7 +122,7 @@ const ResumenPedido = () => {
                 <Text style={globalStyles.titulo}>Resumen del Pedido</Text>
 
                 {pedido.length === 0 && (
-                    <Text style={{ textAlign: 'center', color: '#666', marginVertical: 20 }}>
+                    <Text style={styles.pedidoVacio}>
                         No hay productos en tu pedido.
                     </Text>
                 )}
@@ -138,7 +145,7 @@ const ResumenPedido = () => {
                                     style={styles.botonEliminar}
                                     onPress={ () => confirmarEliminacion(id) }
                                 >
-                                    <Text style={[globalStyles.botonTexto, { color: '#FFF'}]}>Eliminar</Text>
+                                    <Text style={[globalStyles.botonTexto, styles.textoBlanco]}>Eliminar</Text>
                                 </Button>
                             </View>
                         </View>
@@ -155,7 +162,7 @@ const ResumenPedido = () => {
                         routes: [{ name: 'Menu' }],
                     }) }
                 >
-                    <Text style={[globalStyles.botonTexto, { color: '#FFF'}]}>Seguir Pidiendo</Text>
+                    <Text style={[globalStyles.botonTexto, styles.textoBlanco]}>Seguir Pidiendo</Text>
                 </Button>
             </ScrollView>
 
@@ -173,6 +180,14 @@ const ResumenPedido = () => {
 }
 
 const styles = StyleSheet.create({
+    pedidoVacio: {
+        textAlign: 'center',
+        color: '#666',
+        marginVertical: 20,
+    },
+    textoBlanco: {
+        color: '#FFF',
+    },
     item: {
         flexDirection: 'row',
         padding: 16,

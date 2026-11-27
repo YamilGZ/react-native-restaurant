@@ -6,6 +6,15 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "    INICIANDO RESTAURANT APP (React Native)" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 
+# ---------- PASO 0: Generar env.js desde .env ----------
+Write-Host "`n[0/8] Generando env.js desde .env..." -ForegroundColor Green
+node scripts/build-env.js
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  No se pudo generar env.js. Revisa que exista el archivo .env." -ForegroundColor Red
+    exit 1
+}
+Write-Host "  env.js actualizado." -ForegroundColor Green
+
 # ---------- Funciones de utilidad ----------
 
 function Test-PortInUse {
@@ -78,7 +87,7 @@ function Wait-ForDevice {
 function Start-EmulatorIfNeeded {
     param([int]$TimeoutSeconds = 180)
 
-    Write-Host "`n[2/7] Verificando dispositivo Android..." -ForegroundColor Green
+    Write-Host "`n[2/8] Verificando dispositivo Android..." -ForegroundColor Green
 
     $device = adb devices 2>$null | Select-String "device$"
     if ($device -and -not ($device -match "offline")) {
@@ -130,7 +139,7 @@ function Start-EmulatorIfNeeded {
 }
 
 # ---------- PASO 1: Cerrar Metro anterior ----------
-Write-Host "`n[1/7] Verificando puerto 8081..." -ForegroundColor Green
+Write-Host "`n[1/8] Verificando puerto 8081..." -ForegroundColor Green
 if (Test-PortInUse -Port 8081) {
     Write-Host "  Puerto 8081 ocupado. Cerrando procesos..." -ForegroundColor Yellow
     $portFreed = Stop-ProcessOnPort -Port 8081
@@ -160,18 +169,18 @@ if (-not $emulatorOk) {
 }
 
 # ---------- PASO 3: Cerrar app anterior ----------
-Write-Host "`n[3/7] Cerrando app anterior..." -ForegroundColor Green
+Write-Host "`n[3/8] Cerrando app anterior..." -ForegroundColor Green
 adb shell am force-stop com.restaurantapp 2>$null
 Start-Sleep -Seconds 1
 Write-Host "  App cerrada." -ForegroundColor Green
 
 # ---------- PASO 4: Limpiar cache de la app ----------
-Write-Host "`n[4/7] Limpiando cache de la app..." -ForegroundColor Green
+Write-Host "`n[4/8] Limpiando cache de la app..." -ForegroundColor Green
 adb shell pm clear com.restaurantapp 2>$null
 Write-Host "  Cache limpiado." -ForegroundColor Green
 
 # ---------- PASO 5: Iniciar Metro en ventana separada ----------
-Write-Host "`n[5/7] Iniciando Metro bundler..." -ForegroundColor Green
+Write-Host "`n[5/8] Iniciando Metro bundler..." -ForegroundColor Green
 
 if (Test-PortInUse -Port 8081) {
     Write-Host "  Cerrando Metro anterior..." -ForegroundColor Yellow
@@ -199,7 +208,7 @@ if (-not $metroOk) {
 }
 
 # ---------- PASO 6: Compilar e instalar ----------
-Write-Host "`n[6/7] Compilando e instalando APK..." -ForegroundColor Green
+Write-Host "`n[6/8] Compilando e instalando APK..." -ForegroundColor Green
 
 try {
     npx react-native run-android --no-packager --port 8081
@@ -209,7 +218,7 @@ try {
 }
 
 # ---------- PASO 7: Forzar recarga limpia ----------
-Write-Host "`n[7/7] Reiniciando app para conexion limpia..." -ForegroundColor Green
+Write-Host "`n[7/8] Reiniciando app para conexion limpia..." -ForegroundColor Green
 Start-Sleep -Seconds 3
 adb shell am force-stop com.restaurantapp 2>$null
 Start-Sleep -Seconds 1

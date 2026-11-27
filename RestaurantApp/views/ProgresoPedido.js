@@ -8,6 +8,22 @@ import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
 import firebase from '../firebase';
 
+/**
+ * Convierte el campo 'creado' a milisegundos.
+ * Puede venir como Timestamp de Firestore o como número (Date.now()).
+ */
+const aMilisegundos = (creado) => {
+    if (typeof creado === 'number') {
+        return Number.isFinite(creado) ? creado : null;
+    }
+
+    if (creado && typeof creado.toMillis === 'function') {
+        return creado.toMillis();
+    }
+
+    return null;
+}
+
 const ProgresoPedido = () => {
 
     const navigation = useNavigation();
@@ -17,23 +33,28 @@ const ProgresoPedido = () => {
     const [ tiempo, guardarTiempo ] = useState(0);
     const [ completado, guardarCompletado ] = useState(false);
     const [ tiempoRestante, guardarTiempoRestante ] = useState(0);
+    const [ creado, guardarCreado ] = useState(null);
 
     // Escuchar cambios de la orden en Firestore
     useEffect(() => {
-        const obtenerProducto = () => {
-            const ordenRef = doc(firebase.db, 'ordenes', idpedido);
-            onSnapshot(ordenRef, (docSnapshot) => {
-                if (docSnapshot.exists()) {
-                    const data = docSnapshot.data();
-                    guardarTiempo(data.tiempoentrega);
-                    guardarCompletado(data.completado);
-                }
-            });
-        }
+        // Sin id de pedido no hay nada que escuchar
+        if (!idpedido) return;
 
-        if (idpedido) {
-            obtenerProducto();
-        }
+        const ordenRef = doc(firebase.db, 'ordenes', idpedido);
+
+        // Se guarda el unsubscribe para cancelar la escucha al desmontar
+        const unsubscribe = onSnapshot(ordenRef, (docSnapshot) => {
+            if (docSnapshot.exists()) {
+                const data = docSnapshot.data();
+                guardarTiempo(data.tiempoentrega);
+                guardarCompletado(data.completado);
+                guardarCreado(data.creado ?? null);
+            }
+        }, (error) => {
+            console.error('Error al leer la orden:', error);
+        });
+
+        return unsubscribe;
     }, [idpedido]);
 
     // Bloquear el botón de retroceso físico de Android
@@ -45,24 +66,31 @@ const ProgresoPedido = () => {
         return () => backHandler.remove();
     }, []);
 
-    // Countdown: actualiza el tiempo restante cada segundo
+    // Countdown: actualiza el tiempo restante cada segundo.
+    // La hora objetivo se calcula desde la creación de la orden, así el
+    // tiempo restante es correcto aunque se salga y se vuelva a entrar.
     useEffect(() => {
         if (tiempo <= 0 || completado) return;
 
-        const targetTime = Date.now() + tiempo * 60000;
+        const base = aMilisegundos(creado) ?? Date.now();
+        const targetTime = base + tiempo * 60000;
 
-        const interval = setInterval(() => {
+        const actualizar = () => {
             const restante = Math.max(0, Math.ceil((targetTime - Date.now()) / 1000));
             guardarTiempoRestante(restante);
 
             if (restante === 0) {
-                clearInterval(interval);
                 guardarCompletado(true);
             }
-        }, 1000);
+        };
+
+        // Se ejecuta de inmediato para no mostrar 00:00 durante el primer segundo
+        actualizar();
+
+        const interval = setInterval(actualizar, 1000);
 
         return () => clearInterval(interval);
-    }, [tiempo, completado]);
+    }, [tiempo, completado, creado]);
 
     // Formatear segundos a mm:ss
     const formatearTiempo = (segundos) => {
@@ -71,19 +99,42 @@ const ProgresoPedido = () => {
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     }
 
+    // Sin id de pedido (por ejemplo, tras reiniciar la app) no hay progreso que mostrar
+    if (!idpedido) {
+        return (
+            <View style={globalStyles.contenedor}>
+                <View style={[ globalStyles.contenido, styles.contenidoCentrado ]}>
+                    <Text style={styles.centrado}>No hay un pedido activo.</Text>
+                    <Text style={styles.centrado}>Crea una nueva orden para comenzar.</Text>
+
+                    <Button
+                        mode="contained"
+                        style={[ globalStyles.boton, styles.botonFinal ]}
+                        onPress={() => navigation.reset({
+                            index: 0,
+                            routes: [{ name: 'NuevaOrden' }],
+                        })}
+                    >
+                        <Text style={globalStyles.botonTexto}>Crear Nueva Orden</Text>
+                    </Button>
+                </View>
+            </View>
+        )
+    }
+
     return (
         <View style={globalStyles.contenedor}>
-            <View style={[ globalStyles.contenido, { marginTop: 50 } ]}>
+            <View style={[ globalStyles.contenido, styles.contenidoCentrado ]}>
                 { tiempo === 0 && !completado && (
                     <>
-                        <Text style={{ textAlign: 'center' }}>Hemos recibido tu orden...</Text>
-                        <Text style={{ textAlign: 'center' }}>Estamos calculando el tiempo de entrega</Text>
+                        <Text style={styles.centrado}>Hemos recibido tu orden...</Text>
+                        <Text style={styles.centrado}>Estamos calculando el tiempo de entrega</Text>
                     </>
                 )}
 
                 { !completado && tiempo > 0 && (
                     <>
-                        <Text style={{ textAlign: 'center' }}>Su orden estará lista en:</Text>
+                        <Text style={styles.centrado}>Su orden estará lista en:</Text>
                         <Text style={styles.tiempo}>{formatearTiempo(tiempoRestante)}</Text>
                     </>
                 )}
@@ -95,7 +146,7 @@ const ProgresoPedido = () => {
 
                         <Button
                             mode="contained"
-                            style={[ globalStyles.boton, { marginTop: 100 } ]}
+                            style={[ globalStyles.boton, styles.botonFinal ]}
                             onPress={() => navigation.reset({
                                 index: 0,
                                 routes: [{ name: 'NuevaOrden' }],
@@ -111,6 +162,15 @@ const ProgresoPedido = () => {
 }
 
 const styles = StyleSheet.create({
+    contenidoCentrado: {
+        marginTop: 50,
+    },
+    centrado: {
+        textAlign: 'center',
+    },
+    botonFinal: {
+        marginTop: 100,
+    },
     tiempo: {
         marginBottom: 20,
         fontSize: 60,

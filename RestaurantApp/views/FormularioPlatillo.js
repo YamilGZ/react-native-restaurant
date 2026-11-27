@@ -10,7 +10,6 @@ const FormularioPlatillo = () => {
 
     // Context de pedido
     const { platillo, guardarPedido } = useContext(PedidoContext);
-    const { precio } = platillo;
 
     // Hook para redireccionar
     const navigation = useNavigation();
@@ -19,30 +18,28 @@ const FormularioPlatillo = () => {
     const [ cantidad, guardarCantidad ] = useState(1);
     const [ total, guardarTotal] = useState(0);
 
-    // En cuanto el componente carga, calcular la cantidad a pagar
+    // Recalcula el total cada vez que cambia el precio o la cantidad.
+    // Se usa platillo?.precio porque platillo puede ser null si no se seleccionó nada.
     useEffect(() => {
-        calcularTotal();
-    }, [cantidad]);
+        guardarTotal((platillo?.precio ?? 0) * cantidad);
+    }, [platillo, cantidad]);
 
-    // Calcula el total del platillo por su cantidad
-    const calcularTotal = () => {
-        const totalPagar = precio * cantidad;
-        guardarTotal(totalPagar);
+    // Sin platillo seleccionado no hay nada que mostrar
+    if (!platillo) {
+        return null;
     }
 
-    // Incrementar cantidad
+    // Incrementar cantidad (máximo 10)
     const incrementarUno = () => {
-        const nuevaCantidad = parseInt(cantidad) + 1;
-        if (nuevaCantidad <= 10) {
-            guardarCantidad(nuevaCantidad.toString());
+        if (cantidad < 10) {
+            guardarCantidad(cantidad + 1);
         }
     }
 
-    // Decrementar cantidad
+    // Decrementar cantidad (mínimo 1)
     const decrementarUno = () => {
-        if(cantidad > 1) {
-            const nuevaCantidad = parseInt(cantidad) - 1;
-            guardarCantidad(nuevaCantidad.toString());
+        if (cantidad > 1) {
+            guardarCantidad(cantidad - 1);
         }
     }
 
@@ -55,7 +52,8 @@ const FormularioPlatillo = () => {
                 {
                     text: 'Confirmar',
                     onPress: () => {
-                        // Almacenar el pedido al pedido principal
+                        // Almacenar el pedido al pedido principal.
+                        // La imagen se conserva aquí porque el resumen la muestra.
                         const pedido = {
                             ...platillo,
                             cantidad,

@@ -1,4 +1,4 @@
-import React,{ useReducer } from "react";
+import React, { useEffect, useReducer, useState } from "react";
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 
 import firebase from '../../firebase'
@@ -13,45 +13,54 @@ const FirebaseState = props => {
         menu: []
     }
 
-    // use reducer con dispcht para ejecutar las funciones
+    // use reducer con dispatch para ejecutar las funciones
     const [ state, dispatch ] = useReducer(FirebaseReducer, initialState);
 
-    // Funcion que se ejecuta para traer los productos
-    const obtenerProductos = () => {
-        dispatch({
-            type: OBTENER_PRODUCTOS_EXITO
-        });
+    // Indica si la primera lectura del menú todavía no terminó
+    const [ cargando, guardarCargando ] = useState(true);
 
-        // consultar firebase
+    /**
+     * Se suscribe una sola vez a los productos disponibles en Firestore.
+     *
+     * - La suscripción vive mientras el Provider esté montado.
+     * - Se desuscribe al desmontar para no acumular listeners
+     *   (antes se creaba uno nuevo en cada llamada a obtenerProductos).
+     * - cargando pasa a false con la primera respuesta, incluso si el menú está vacío.
+     */
+    useEffect(() => {
         const productosRef = collection(firebase.db, 'productos');
-        const q = query(productosRef, where('existencia', '==', true)); // traer solo los que esten en existencia
-        onSnapshot(q, manejarSnapshot);
+        // Traer solo los productos con existencia
+        const q = query(productosRef, where('existencia', '==', true));
 
-        function manejarSnapshot(snapshot) {
-            let platillos = snapshot.docs.map(doc => {
-                return {
-                    id: doc.id,
-                    ...doc.data()
-                }
-            });
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const platillos = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
 
             // ordenar por categoria
-            platillos = platillos.sort((a, b) => a.categoria.localeCompare(b.categoria));
+            platillos.sort((a, b) => a.categoria.localeCompare(b.categoria));
 
-            // tenemos resultados 
             dispatch({
                 type: OBTENER_PRODUCTOS_EXITO,
                 payload: platillos
             });
-        }
-    }
+
+            guardarCargando(false);
+        }, (error) => {
+            console.error('Error al leer el menú:', error);
+            guardarCargando(false);
+        });
+
+        return unsubscribe;
+    }, []);
 
     return (
         <FirebaseContext.Provider
             value={{
                 menu: state.menu,
-                firebase,
-                obtenerProductos
+                cargando,
+                firebase
             }}
         >
             {props.children}

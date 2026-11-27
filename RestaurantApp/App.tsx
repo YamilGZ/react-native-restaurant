@@ -19,6 +19,10 @@ import PedidoState from './context/pedidos/pedidosState.js';
 
 const Stack = createNativeStackNavigator()
 
+// Render del botón del header definido fuera de App para que no se recree
+// en cada render (evita remontar el componente y el warning de lint).
+const renderBotonResumen = () => <BotonResumen />
+
 export default function App() {
 
   return (
@@ -53,7 +57,7 @@ export default function App() {
                 component={Menu}
                 options={{
                   title: 'Nuestro Menú',
-                  headerRight: props => <BotonResumen />
+                  headerRight: renderBotonResumen
                 }}
               />
               <Stack.Screen

@@ -10,10 +10,16 @@ const DetallePlatillo = () => {
 
     // Pedido context
     const { platillo } = useContext(PedidoContext);
-    const { nombre, imagen, descripcion, precio } = platillo;
 
     // Redireccionar
     const navigation = useNavigation();
+
+    // Sin platillo seleccionado no hay nada que mostrar
+    if (!platillo) {
+        return null;
+    }
+
+    const { nombre, imagen, descripcion, precio } = platillo;
 
     return (
         <View style={globalStyles.contenedor}>
@@ -24,7 +30,7 @@ const DetallePlatillo = () => {
                     <Card.Content>
                         <Image style={globalStyles.imagen} source={{ uri: imagen }} />
 
-                        <Text style={{ marginTop: 20 }}>{descripcion}</Text>
+                        <Text style={styles.descripcion}>{descripcion}</Text>
                         <Text style={globalStyles.cantidad}>Precio: $ {precio}</Text>
                     </Card.Content>
                 </Card>
@@ -46,6 +52,9 @@ const DetallePlatillo = () => {
 const styles = StyleSheet.create({
     card: {
         marginBottom: 20,
+    },
+    descripcion: {
+        marginTop: 20,
     },
     footer: {
         padding: 16,
