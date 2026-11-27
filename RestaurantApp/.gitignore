@@ -62,6 +62,11 @@ env.js
 # Bundle artifact
 *.jsbundle
 
+# APKs generadas por npm run build:apk
+app-restaurant.apk
+*.apk
+*.aab
+
 # Ruby / CocoaPods
 **/Pods/
 /vendor/bundle/
