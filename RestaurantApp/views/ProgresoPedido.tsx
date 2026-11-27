@@ -256,6 +256,7 @@ const styles = StyleSheet.create({
     },
     centrado: {
         textAlign: 'center',
+        color: '#333',
     },
     botonFinal: {
         marginTop: 40,
@@ -268,17 +269,20 @@ const styles = StyleSheet.create({
         fontSize: 60,
         textAlign: 'center',
         marginTop: 80,
+        color: '#333',
     },
     textoCompletado: {
         textAlign: 'center',
         textTransform: 'uppercase',
         marginBottom: 20,
+        color: '#333',
     },
     textoLista: {
         textAlign: 'center',
         textTransform: 'uppercase',
         marginTop: 30,
         marginBottom: 20,
+        color: '#333',
     },
     lista: {
         marginTop: 20,

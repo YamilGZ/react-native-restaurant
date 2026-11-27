@@ -35,6 +35,7 @@ const globalStyles = StyleSheet.create({
         textAlign: 'center',
         fontSize: 24,
         fontWeight: 'bold',
+        color: '#333'
     }
 })
 

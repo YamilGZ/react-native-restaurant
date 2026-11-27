@@ -2,6 +2,7 @@ import React, { useContext, Fragment } from 'react';
 import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import globalStyles from '../styles/global';
 import FirebaseContext from '../context/firebase/firebaseContext';
@@ -12,6 +13,9 @@ const Menu = () => {
 
     // Hook de navegación
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+    // Espacio de la barra de navegación del sistema, para no tapar el último platillo
+    const insets = useSafeAreaInsets();
 
     // Context de Firebase: el menú, el estado de carga y el error vienen del
     // Provider, que se encarga de suscribirse y desuscribirse de Firestore.
@@ -50,7 +54,10 @@ const Menu = () => {
     }
 
     return (
-        <ScrollView style={globalStyles.contenedor}>
+        <ScrollView
+            style={globalStyles.contenedor}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        >
             {cargando ? (
                 <View style={styles.cargando}>
                     <ActivityIndicator size="large" color="#000" />

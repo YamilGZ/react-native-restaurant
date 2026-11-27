@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     },
     descripcion: {
         marginTop: 20,
+        color: '#333',
     },
     footer: {
         padding: 16,

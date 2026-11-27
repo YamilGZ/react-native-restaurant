@@ -1,7 +1,7 @@
 import { StatusBar } from "react-native";
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Provider as PaperProvider } from 'react-native-paper';
+import { Provider as PaperProvider, MD3LightTheme } from 'react-native-paper';
 
 import DetallePlatillo from './views/DetallePlatillo'
 import FormularioPlatillo from './views/FormularioPlatillo'
@@ -30,7 +30,7 @@ export default function App() {
   return (
     <>
       <StatusBar barStyle="dark-content" />
-      <PaperProvider>
+      <PaperProvider theme={MD3LightTheme}>
         <FirebaseState>
           <PedidoState>
             <NavigationContainer>
