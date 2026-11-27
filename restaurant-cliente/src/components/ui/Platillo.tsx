@@ -2,18 +2,11 @@ import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useFirebase } from '../../firebase';
+import type { Producto } from '../../utils/productos';
 
 // Tipado del objeto que recibe el componente desde el padre (Menu.tsx).
 type PlatilloProps = {
-    platillo: {
-        id: string
-        nombre: string
-        imagen: string
-        existencia: boolean
-        categoria: string
-        precio: number
-        descripcion: string
-    }
+    platillo: Producto
 }
 
 /**
@@ -61,12 +54,18 @@ const Platillo = ({ platillo }: PlatilloProps) => {
     return (
         <div className="flex flex-col bg-white rounded-lg shadow overflow-hidden border border-gray-200">
             {/** Imagen del platillo: misma altura para todas las tarjetas. */}
-            <img
-                src={imagen}
-                alt={`Imagen de ${nombre}`}
-                className="w-full h-48 object-cover"
-                loading="lazy"
-            />
+            {imagen ? (
+                <img
+                    src={imagen}
+                    alt={`Imagen de ${nombre}`}
+                    className="w-full h-48 object-cover"
+                    loading="lazy"
+                />
+            ) : (
+                <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500 text-sm">
+                    Sin imagen
+                </div>
+            )}
 
             {/** Datos del platillo. */}
             <div className="p-4 flex flex-col flex-1">

@@ -51,9 +51,13 @@ const NuevoPlatillo = () => {
             descripcion: '',
         },
         validationSchema: Yup.object({
+            // trim() evita que un nombre de solo espacios pase el mínimo.
+            // required() va antes de min() para que un campo vacío muestre
+            // "es obligatorio" en lugar del mensaje del mínimo.
             nombre: Yup.string()
-                .min(3, 'Los Platillos deben tener al menos 3 caracteres')
-                .required('El Nombre del Platillo es obligatorio'),
+                .trim()
+                .required('El Nombre del Platillo es obligatorio')
+                .min(3, 'Los Platillos deben tener al menos 3 caracteres'),
             // Formik guarda un número (o '' si el campo está vacío) porque el
             // input es type="number". Con Yup.number() el '' se convierte en
             // NaN y se mostraba el mensaje de tipo en vez del de obligatorio,
@@ -79,8 +83,9 @@ const NuevoPlatillo = () => {
             imagen: Yup.mixed()
                 .required('La imagen del Platillo es obligatoria'),
             descripcion: Yup.string()
-                .min(10, 'La Descripción debe ser mas larga')
-                .required('La Descripción es obligatoria'),
+                .trim()
+                .required('La Descripción es obligatoria')
+                .min(10, 'La Descripción debe ser mas larga'),
         }),
         onSubmit: async ({ imagen, ...resto }) => {
             setErrorEnvio(null)
@@ -99,6 +104,9 @@ const NuevoPlatillo = () => {
                 // Crea el documento en Firestore con los datos del formulario.
                 await addDoc(collection(firebase.db, 'productos'), {
                     ...resto,
+                    // Se guardan sin espacios sobrantes.
+                    nombre: resto.nombre.trim(),
+                    descripcion: resto.descripcion.trim(),
                     imagen: imagenBase64,
                     existencia: true,
                 })
@@ -152,7 +160,6 @@ const NuevoPlatillo = () => {
                             id="precio"
                             name="precio"
                             placeholder="$20"
-                            min='1'
                             step='0.01'
                             value={formik.values.precio}
                             onChange={formik.handleChange}

@@ -82,11 +82,31 @@ export const ordenarPorFinalizacion = (a: OrdenData, b: OrdenData): number => {
 }
 
 /**
+ * Comprueba que un elemento de 'orden' tenga la forma que esperan las tarjetas.
+ *
+ * Los documentos editados a mano pueden traer nulls, ítems sin nombre o
+ * cantidades que no son números; cualquiera de esos casos rompería el render.
+ */
+const esPlatilloValido = (item: unknown): item is PlatilloEnOrden => {
+    if (typeof item !== 'object' || item === null) {
+        return false
+    }
+
+    const { cantidad, nombre } = item as Partial<PlatilloEnOrden>
+
+    return typeof nombre === 'string' &&
+        nombre.trim() !== '' &&
+        typeof cantidad === 'number' &&
+        Number.isFinite(cantidad)
+}
+
+/**
  * Convierte un documento de 'ordenes' en un OrdenData.
  *
- * Devuelve null si no tiene la lista de platillos: sin ella la tarjeta no se
- * puede renderizar, así que la orden se descarta en lugar de romper la pantalla.
- * Los campos se arman uno por uno para no arrastrar datos con otra forma.
+ * Devuelve null si no tiene una lista de platillos que se pueda mostrar: sin
+ * ella la tarjeta no aporta nada, así que la orden se descarta en lugar de
+ * romper la pantalla. Los campos se arman uno por uno para no arrastrar datos
+ * con otra forma.
  */
 export const leerOrden = (docSnapshot: QueryDocumentSnapshot): OrdenData | null => {
     const data = docSnapshot.data()
@@ -95,9 +115,16 @@ export const leerOrden = (docSnapshot: QueryDocumentSnapshot): OrdenData | null 
         return null
     }
 
+    // Se descartan los ítems inválidos y, si no queda ninguno, la orden entera.
+    const platillos = (data.orden as unknown[]).filter(esPlatilloValido)
+
+    if (platillos.length === 0) {
+        return null
+    }
+
     return {
         id: docSnapshot.id,
-        orden: data.orden as PlatilloEnOrden[],
+        orden: platillos,
         total: typeof data.total === 'number' ? data.total : 0,
         tiempoentrega: typeof data.tiempoentrega === 'number' ? data.tiempoentrega : 0,
         completado: data.completado === true,

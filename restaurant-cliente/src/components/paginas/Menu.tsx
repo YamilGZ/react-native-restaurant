@@ -4,18 +4,8 @@ import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useFirebase } from '../../firebase';
 import Platillo from '../ui/Platillo';
 import Spinner from '../ui/Spinner';
-
-// Tipado del documento que se lee de la colección 'productos' de Firestore.
-// Se agrega 'id' porque no viene en doc.data(); lo tomamos de doc.id.
-type Producto = {
-    id: string
-    nombre: string
-    precio: number
-    categoria: string
-    descripcion: string
-    imagen: string
-    existencia: boolean
-}
+import { leerProducto } from '../../utils/productos';
+import type { Producto } from '../../utils/productos';
 
 /**
  * Componente Menu.
@@ -40,6 +30,9 @@ const Menu = () => {
     // sin esto un fallo de reglas o de red se ve igual que un menú vacío.
     const [error, setError] = useState<string | null>(null)
 
+    // Aviso no bloqueante: hay productos que se omitieron por tener otro formato.
+    const [aviso, setAviso] = useState<string | null>(null)
+
     /**
      * useEffect que se suscribe a cambios en la colección 'productos'.
      *
@@ -57,20 +50,40 @@ const Menu = () => {
 
         // onSnapshot recibe un snapshot cada vez que la colección cambia.
         const unsubscribe = onSnapshot(q, (snapshot) => {
-            // Mapea cada documento a un objeto Producto, combinando doc.id con doc.data().
-            const docs: Producto[] = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data(),
-            })) as Producto[]
+            const docs: Producto[] = []
+            let descartados = 0
+
+            for (const docSnapshot of snapshot.docs) {
+                const producto = leerProducto(docSnapshot)
+
+                // Un producto sin nombre o con campos rotos se omite en lugar
+                // de romper la pantalla al renderizar la tarjeta.
+                if (!producto) {
+                    descartados++
+                    continue
+                }
+
+                docs.push(producto)
+            }
+
+            if (descartados > 0) {
+                console.warn(`Se omitieron ${descartados} producto(s) con un formato inesperado.`)
+            }
 
             // Actualiza el estado y oculta el mensaje de carga.
             setProductos(docs)
+            setAviso(
+                descartados > 0
+                    ? `Se omitieron ${descartados} ${descartados === 1 ? 'platillo con un formato inesperado' : 'platillos con un formato inesperado'}.`
+                    : null
+            )
             setError(null)
             setCargando(false)
         }, (error) => {
             // Si falla la lectura (reglas, red, etc.) se avisa en pantalla.
             console.error('Error al leer productos:', error)
             setError('No se pudo cargar el menú. Verificá tu conexión o las reglas de Firestore.')
+            setAviso(null)
             setCargando(false)
         })
 
@@ -92,6 +105,16 @@ const Menu = () => {
                 Agregar Platillo
             </Link>
         </div>
+
+        {/** Aviso no bloqueante: algunos platillos se omitieron. */}
+        {aviso && (
+            <p
+                className="mb-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-3 text-sm"
+                role="status"
+            >
+                {aviso}
+            </p>
+        )}
 
         {/**
          * Renderizado condicional:
