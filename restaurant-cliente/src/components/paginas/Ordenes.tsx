@@ -82,6 +82,9 @@ const Ordenes = () => {
     // Estado para mostrar errores de lectura en la UI.
     const [error, setError] = useState<string | null>(null);
 
+    // Aviso no bloqueante: hay órdenes que se omitieron por tener otro formato.
+    const [aviso, setAviso] = useState<string | null>(null);
+
     /**
      * useEffect que se suscribe a las órdenes no completadas.
      *
@@ -101,27 +104,49 @@ const Ordenes = () => {
 
         // onSnapshot recibe un snapshot cada vez que la colección cambia.
         const unsubscribe = onSnapshot(q, (snapshot) => {
-            try {
-                // Mapea cada documento a un objeto OrdenData, combinando doc.id con doc.data().
-                const ordenesLeidas: OrdenData[] = snapshot.docs.map((doc) => ({
-                    id: doc.id,
-                    ...doc.data(),
-                })) as OrdenData[];
+            const ordenesLeidas: OrdenData[] = [];
+            let descartadas = 0;
 
-                // Ordena en memoria: más antiguas primero.
-                guardarOrdenes(ordenesLeidas.sort(ordenarPorAntiguedad));
-                setError(null);
-            } catch (err) {
-                // Cualquier documento con un formato inesperado no debe dejar la pantalla colgada.
-                console.error("Error al procesar las órdenes:", err);
-                setError("Algunas órdenes tienen un formato inesperado.");
-            } finally {
-                setCargando(false);
+            for (const docSnapshot of snapshot.docs) {
+                const data = docSnapshot.data();
+
+                // Una orden sin la lista de platillos no se puede renderizar
+                // (Orden.tsx recorre 'orden'), así que se omite en lugar de
+                // romper toda la pantalla. Se arma el objeto campo por campo
+                // para no arrastrar datos con otra forma.
+                if (!Array.isArray(data.orden)) {
+                    descartadas++;
+                    continue;
+                }
+
+                ordenesLeidas.push({
+                    id: docSnapshot.id,
+                    orden: data.orden as PlatilloEnOrden[],
+                    total: typeof data.total === 'number' ? data.total : 0,
+                    tiempoentrega: typeof data.tiempoentrega === 'number' ? data.tiempoentrega : 0,
+                    completado: data.completado === true,
+                    creado: data.creado as Timestamp | number | undefined,
+                });
             }
+
+            if (descartadas > 0) {
+                console.warn(`Se omitieron ${descartadas} orden(es) con un formato inesperado.`);
+            }
+
+            // Ordena en memoria: más antiguas primero.
+            guardarOrdenes(ordenesLeidas.sort(ordenarPorAntiguedad));
+            setAviso(
+                descartadas > 0
+                    ? `Se omitieron ${descartadas} ${descartadas === 1 ? 'orden con un formato inesperado' : 'órdenes con un formato inesperado'}.`
+                    : null
+            );
+            setError(null);
+            setCargando(false);
         }, (err) => {
             // Si falla la lectura se muestra el error en pantalla.
             console.error("Error al leer órdenes:", err);
             setError("No se pudieron cargar las órdenes. Verificá tu conexión o las reglas de Firestore.");
+            setAviso(null);
             setCargando(false);
         });
 
@@ -133,6 +158,16 @@ const Ordenes = () => {
     return (
     <>
         <h1 className="text-3xl font-light mb-4">Órdenes</h1>
+
+        {/** Aviso no bloqueante: algunas órdenes se omitieron. */}
+        {aviso && (
+            <p
+                className="mb-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-3 text-sm"
+                role="status"
+            >
+                {aviso}
+            </p>
+        )}
 
         {cargando ? (
             <Spinner texto="Cargando órdenes..." />

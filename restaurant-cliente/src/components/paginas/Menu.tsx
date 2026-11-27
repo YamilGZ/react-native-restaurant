@@ -36,6 +36,10 @@ const Menu = () => {
     // Estado que indica si la primera lectura todavía no terminó.
     const [cargando, setCargando] = useState(true)
 
+    // Estado para mostrar errores de lectura en la UI, como en Ordenes:
+    // sin esto un fallo de reglas o de red se ve igual que un menú vacío.
+    const [error, setError] = useState<string | null>(null)
+
     /**
      * useEffect que se suscribe a cambios en la colección 'productos'.
      *
@@ -61,10 +65,12 @@ const Menu = () => {
 
             // Actualiza el estado y oculta el mensaje de carga.
             setProductos(docs)
+            setError(null)
             setCargando(false)
         }, (error) => {
-            // Si falla la lectura (reglas, red, etc.), se loguea y se deja de mostrar "cargando".
+            // Si falla la lectura (reglas, red, etc.) se avisa en pantalla.
             console.error('Error al leer productos:', error)
+            setError('No se pudo cargar el menú. Verificá tu conexión o las reglas de Firestore.')
             setCargando(false)
         })
 
@@ -97,6 +103,8 @@ const Menu = () => {
          */}
         {cargando ? (
             <Spinner texto="Cargando menú..." />
+        ) : error ? (
+            <p className="text-red-600 text-center">{error}</p>
         ) : productos.length === 0 ? (
             <p className="text-gray-600 text-center">No hay platillos aún.</p>
         ) : (

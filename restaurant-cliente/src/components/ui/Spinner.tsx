@@ -10,7 +10,11 @@ type SpinnerProps = {
 
 const Spinner = ({ texto = 'Cargando...' }: SpinnerProps) => {
     return (
-        <div className="flex items-center justify-center text-gray-600">
+        <div
+            className="flex items-center justify-center text-gray-600"
+            role="status"
+            aria-live="polite"
+        >
             <svg
                 className="mr-3 size-5 animate-spin"
                 xmlns="http://www.w3.org/2000/svg"

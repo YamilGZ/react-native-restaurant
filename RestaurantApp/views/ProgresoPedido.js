@@ -35,6 +35,11 @@ const ProgresoPedido = () => {
     const [ tiempoRestante, guardarTiempoRestante ] = useState(0);
     const [ creado, guardarCreado ] = useState(null);
 
+    // Momento en que la cocina definió el tiempo de entrega. El plazo corre
+    // desde acá, no desde la creación, así elegir el tiempo con demora no
+    // da la orden por lista antes de tiempo.
+    const [ tiempoInicio, guardarTiempoInicio ] = useState(null);
+
     // Platillos de la orden, para mostrarlos junto al estado
     const [ items, guardarItems ] = useState([]);
 
@@ -52,6 +57,7 @@ const ProgresoPedido = () => {
                 guardarTiempo(data.tiempoentrega);
                 guardarCompletado(data.completado);
                 guardarCreado(data.creado ?? null);
+                guardarTiempoInicio(data.tiempoinicio ?? null);
                 guardarItems(data.orden ?? []);
             }
         }, (error) => {
@@ -71,12 +77,13 @@ const ProgresoPedido = () => {
     }, []);
 
     // Countdown: actualiza el tiempo restante cada segundo.
-    // La hora objetivo se calcula desde la creación de la orden, así el
-    // tiempo restante es correcto aunque se salga y se vuelva a entrar.
+    // El plazo corre desde que la cocina define el tiempo (tiempoinicio).
+    // Si la orden es anterior a ese campo se usa la creación como respaldo,
+    // así el tiempo restante es correcto aunque se salga y se vuelva a entrar.
     useEffect(() => {
         if (tiempo <= 0 || completado) return;
 
-        const base = aMilisegundos(creado) ?? Date.now();
+        const base = aMilisegundos(tiempoInicio) ?? aMilisegundos(creado) ?? Date.now();
         const targetTime = base + tiempo * 60000;
 
         const actualizar = () => {
@@ -94,7 +101,7 @@ const ProgresoPedido = () => {
         const interval = setInterval(actualizar, 1000);
 
         return () => clearInterval(interval);
-    }, [tiempo, completado, creado]);
+    }, [tiempo, completado, creado, tiempoInicio]);
 
     // Formatear segundos a mm:ss
     const formatearTiempo = (segundos) => {

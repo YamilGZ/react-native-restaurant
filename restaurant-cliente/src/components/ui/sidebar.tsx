@@ -42,7 +42,7 @@ const Sidebar = () => {
                      * en rutas como '/menu' o '/nuevo-platillo'.
                      */}
                     <NavLink end to="/" className={linkClass}>
-                        Ordenes
+                        Órdenes
                     </NavLink>
 
                     <NavLink to="/menu" className={linkClass}>

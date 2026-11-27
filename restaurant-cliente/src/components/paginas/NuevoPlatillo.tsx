@@ -54,10 +54,26 @@ const NuevoPlatillo = () => {
             nombre: Yup.string()
                 .min(3, 'Los Platillos deben tener al menos 3 caracteres')
                 .required('El Nombre del Platillo es obligatorio'),
-            precio: Yup.number()
-                .typeError('El Precio debe ser un número')
-                .min(1, 'El Precio debe ser mayor o igual a 1')
-                .required('El Precio es obligatorio'),
+            // Formik guarda un número (o '' si el campo está vacío) porque el
+            // input es type="number". Con Yup.number() el '' se convierte en
+            // NaN y se mostraba el mensaje de tipo en vez del de obligatorio,
+            // así que se valida con tests explícitos sobre el valor real.
+            precio: Yup.mixed<number | ''>()
+                .test(
+                    'obligatorio',
+                    'El Precio es obligatorio',
+                    valor => valor !== '' && valor !== undefined && valor !== null
+                )
+                .test(
+                    'es-numero',
+                    'El Precio debe ser un número',
+                    valor => typeof valor === 'number' && Number.isFinite(valor)
+                )
+                .test(
+                    'minimo',
+                    'El Precio debe ser mayor o igual a 1',
+                    valor => typeof valor === 'number' && valor >= 1
+                ),
             categoria: Yup.string()
                 .required('La Categoría es obligatoria'),
             imagen: Yup.mixed()

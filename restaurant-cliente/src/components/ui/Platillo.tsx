@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useFirebase } from '../../firebase';
 
@@ -26,8 +27,8 @@ const Platillo = ({ platillo }: PlatilloProps) => {
     // Desestructura los datos del platillo para usar de forma más legible.
     const { id, nombre, imagen, existencia, categoria, precio, descripcion } = platillo;
 
-    // Referencia al select de existencia para leer el valor seleccionado directamente.
-    const existenciaRef = useRef<HTMLSelectElement>(null);
+    // Error de escritura visible en la tarjeta (antes solo quedaba en consola).
+    const [error, guardarError] = useState<string | null>(null);
 
     // Acceso a Firestore a través del contexto de Firebase.
     const { firebase } = useFirebase();
@@ -35,18 +36,25 @@ const Platillo = ({ platillo }: PlatilloProps) => {
     /**
      * Actualiza la disponibilidad del platillo en Firestore.
      *
-     * Lee el valor actual del <select> a través de la ref, lo convierte a booleano
-     * y ejecuta updateDoc sobre el documento identificado por el id del platillo.
+     * El <select> está controlado por el valor que llega de Firestore, así que
+     * no hace falta copiarlo a un estado local: el snapshot de Menu.tsx
+     * actualiza la tarjeta apenas se escribe. Si la escritura falla, el valor
+     * no cambia y el selector vuelve solo al anterior al mostrar el error.
      */
-    const actualizarDisponibilidad = async () => {
-        const nuevoValor = existenciaRef.current?.value === 'true';
+    const actualizarDisponibilidad = async (evento: ChangeEvent<HTMLSelectElement>) => {
+        const nuevoValor = evento.target.value === 'true';
 
         try {
             await updateDoc(doc(firebase.db, 'productos', id), {
                 existencia: nuevoValor,
             });
-        } catch (error) {
-            console.error('Error al actualizar disponibilidad:', error);
+
+            // Solo limpia el aviso si había uno, para no forzar un render
+            // entre el cambio y la confirmación de Firestore.
+            if (error) guardarError(null);
+        } catch (err) {
+            console.error('Error al actualizar disponibilidad:', err);
+            guardarError('No se pudo cambiar la disponibilidad. Verificá tu conexión o las reglas de Firestore.');
         }
     };
 
@@ -83,13 +91,18 @@ const Platillo = ({ platillo }: PlatilloProps) => {
                     <select
                         className="w-full appearance-none rounded border border-gray-300 bg-white px-3 py-2 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-200"
                         value={String(existencia)}
-                        ref={existenciaRef}
                         onChange={actualizarDisponibilidad}
                     >
                         <option value="true">Disponible</option>
                         <option value="false">No Disponible</option>
                     </select>
                 </label>
+
+                {error && (
+                    <p className="mt-1 text-sm text-red-700" role="alert">
+                        {error}
+                    </p>
+                )}
             </div>
         </div>
     );

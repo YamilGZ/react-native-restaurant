@@ -2,7 +2,7 @@
 
 Aplicación web del lado cliente para un sistema de restaurantes, construida con **Vite**, **React 19**, **TypeScript** y **Tailwind CSS v4**.
 
-> Estado: en desarrollo. Hay navegación con react-router, el formulario de nuevo platillo con Formik + Yup y la app de Firebase inicializada; todavía no hay conexión a Firestore.
+> Estado: en desarrollo. El panel lista y gestiona las órdenes pendientes (tiempo de entrega y marcado como lista), muestra el menú, permite crear platillos y cambiar su disponibilidad; todo sincronizado con Firestore en tiempo real.
 
 ## Stack
 
@@ -61,15 +61,19 @@ La configuración de Firebase se toma de variables de entorno con prefijo `VITE_
 
 ```
 .
-├── public/            # Archivos servidos tal cual en la raíz del sitio (/favicon.svg)
+├── public/                    # Archivos servidos tal cual (favicon.ico y PNG)
 ├── src/
-│   ├── main.tsx       # Punto de entrada: monta <App /> dentro de #root
-│   ├── App.tsx        # Componente raíz
-│   ├── index.css      # Import de Tailwind
-│   └── assets/        # Recursos importados desde el código (los procesa Vite)
-├── eslint.config.js   # ESLint flat config
-├── vite.config.ts     # Plugins de Vite
-└── tsconfig*.json     # Base + configuración para app y para node
+│   ├── main.tsx               # Punto de entrada: monta <App /> dentro de #root
+│   ├── App.tsx                # Rutas y layout general
+│   ├── index.css              # Import de Tailwind
+│   ├── components/
+│   │   ├── paginas/           # Ordenes, Menu y NuevoPlatillo
+│   │   └── ui/                # Sidebar, tarjetas, spinner, error boundary
+│   ├── firebase/              # Configuración, contexto y singleton de Firebase
+│   └── utils/                 # Compresión de imágenes y pluralización
+├── eslint.config.js           # ESLint flat config
+├── vite.config.ts             # Plugins de Vite
+└── tsconfig*.json             # Base + configuración para app y para node
 ```
 
 ## Estilos
