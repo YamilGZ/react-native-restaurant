@@ -3,6 +3,12 @@ import { View, Pressable, Text, StyleSheet } from 'react-native';
 
 import { CANTIDAD_MINIMA, CANTIDAD_MAXIMA } from '../../utils/pedido';
 
+interface SelectorCantidadProps {
+    cantidad: number
+    onCambiar: (cantidad: number) => void
+    compacto?: boolean
+}
+
 /**
  * Selector de cantidad con botones - y +.
  *
@@ -17,7 +23,7 @@ import { CANTIDAD_MINIMA, CANTIDAD_MAXIMA } from '../../utils/pedido';
  * - onCambiar: recibe la nueva cantidad; solo se llama si está dentro de rango
  * - compacto: versión reducida para la tarjeta del resumen
  */
-const SelectorCantidad = ({ cantidad, onCambiar, compacto = false }) => {
+const SelectorCantidad = ({ cantidad, onCambiar, compacto = false }: SelectorCantidadProps) => {
 
     const puedeBajar = cantidad > CANTIDAD_MINIMA;
     const puedeSubir = cantidad < CANTIDAD_MAXIMA;

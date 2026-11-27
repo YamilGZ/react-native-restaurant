@@ -11,13 +11,15 @@ import ResumenPedido from './views/ResumenPedido.js'
 import ProgresoPedido from './views/ProgresoPedido.js'
 
 // componentes
-import BotonResumen from './components/ui/BotonResumen.js';
+import BotonResumen from './components/ui/BotonResumen';
 
 // import state de context
 import FirebaseState from './context/firebase/firebaseState';
 import PedidoState from './context/pedidos/pedidosState';
 
-const Stack = createNativeStackNavigator()
+import type { RootStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<RootStackParamList>()
 
 // Render del botón del header definido fuera de App para que no se recree
 // en cada render (evita remontar el componente y el warning de lint).

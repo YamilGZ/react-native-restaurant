@@ -53,6 +53,16 @@ export interface EstadoPedido {
     idpedido: string
 }
 
+/** Rutas del stack de navegación de la app. */
+export type RootStackParamList = {
+    NuevaOrden: undefined
+    Menu: undefined
+    DetallePlatillo: undefined
+    FormularioPlatillo: undefined
+    ResumenPedido: undefined
+    ProgresoPedido: undefined
+}
+
 /** Estado del menú (colección 'productos'). */
 export interface EstadoFirebase {
     menu: Producto[]
