@@ -1,35 +1,42 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Text } from 'react-native-paper';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
 import SelectorCantidad from '../components/ui/SelectorCantidad';
 import { calcularTotalLinea, crearLineaId } from '../utils/pedido';
+import type { LineaPedido, RootStackParamList } from '../types';
 
 const FormularioPlatillo = () => {
 
-    // Context de pedido
-    const { platillo, guardarPedido } = useContext(PedidoContext);
-
     // Hook para redireccionar
-    const navigation = useNavigation();
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+    // Context de pedido (puede ser null si se monta fuera del Provider)
+    const contexto = useContext(PedidoContext);
 
     // State local de cantidad
     const [ cantidad, guardarCantidad ] = useState(1);
     const [ total, guardarTotal] = useState(0);
 
-    // Recalcula el total cada vez que cambia el precio o la cantidad.
-    // Se usa platillo?.precio porque platillo puede ser null si no se seleccionó nada.
-    useEffect(() => {
-        guardarTotal(calcularTotalLinea(platillo?.precio ?? 0, cantidad));
-    }, [platillo, cantidad]);
+    // Precio del platillo seleccionado, seguro aunque no haya platillo
+    const precio = contexto?.platillo?.precio ?? 0;
 
-    // Sin platillo seleccionado no hay nada que mostrar
-    if (!platillo) {
+    // Recalcula el total cada vez que cambia el precio o la cantidad.
+    useEffect(() => {
+        guardarTotal(calcularTotalLinea(precio, cantidad));
+    }, [precio, cantidad]);
+
+    // Sin Provider o sin platillo seleccionado no hay nada que mostrar
+    if (!contexto || !contexto.platillo) {
         return null;
     }
+
+    const { guardarPedido } = contexto;
+    const platillo = contexto.platillo;
 
     // Confirma si la orden es correcta
     const confirmarOrden = () => {
@@ -40,25 +47,24 @@ const FormularioPlatillo = () => {
                 {
                     text: 'Confirmar',
                     onPress: () => {
-                        // Almacenar el pedido al pedido principal.
                         // La imagen se conserva aquí porque el resumen la muestra.
                         // lineaId identifica la línea del carrito (dos cafés
                         // pueden ser dos líneas distintas del mismo platillo).
-                        const pedido = {
+                        const linea: LineaPedido = {
                             ...platillo,
                             cantidad,
                             total,
                             lineaId: crearLineaId()
                         }
 
-                        guardarPedido(pedido);
+                        guardarPedido(linea);
 
                         // Navegar hacia el Resumen sin posibilidad de volver atrás
                         navigation.reset({
                             index: 0,
                             routes: [{ name: 'ResumenPedido' }],
                         });
-                    }, 
+                    },
                 },
                 {
                     text: 'Cancelar',

@@ -4,11 +4,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Provider as PaperProvider } from 'react-native-paper';
 
 import DetallePlatillo from './views/DetallePlatillo'
-import FormularioPlatillo from './views/FormularioPlatillo.js'
+import FormularioPlatillo from './views/FormularioPlatillo'
 import Menu from './views/Menu'
 import NuevaOrden from './views/NuevaOrden'
-import ResumenPedido from './views/ResumenPedido.js'
-import ProgresoPedido from './views/ProgresoPedido.js'
+import ResumenPedido from './views/ResumenPedido'
+import ProgresoPedido from './views/ProgresoPedido'
 
 // componentes
 import BotonResumen from './components/ui/BotonResumen';

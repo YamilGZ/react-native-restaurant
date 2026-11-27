@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, Image, ScrollView, StyleSheet, Alert, BackHandler, Modal, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Text } from 'react-native-paper';
 import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
@@ -8,17 +9,18 @@ import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
 import SelectorCantidad from '../components/ui/SelectorCantidad';
 import firebase from '../firebase';
+import type { OrdenGuardada, RootStackParamList } from '../types';
 
 // Tiempo máximo que el overlay de carga puede quedar visible (20 segundos)
 const TIEMPO_MAXIMO_ENVIO = 20000;
 
 const ResumenPedido = () => {
 
-    // Context de pedido. El total lo mantiene el reducer junto con el carrito.
-    const { pedido, total, eliminarProducto, actualizarCantidad, pedidoRealizado } = useContext(PedidoContext);
-
     // Hook para redireccionar
-    const navigation = useNavigation();
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+    // Context de pedido. El total lo mantiene el reducer junto con el carrito.
+    const contexto = useContext(PedidoContext);
 
     // Evita enviar la orden dos veces si se presiona Confirmar repetidamente
     const enviandoRef = useRef(false);
@@ -27,13 +29,13 @@ const ResumenPedido = () => {
     // al reintentar: el id lo genera el cliente, así que un segundo intento
     // sobrescribe la misma orden en lugar de crear una nueva si el primero
     // llegó a guardarse.
-    const ordenRef = useRef(null);
+    const ordenRef = useRef<ReturnType<typeof doc> | null>(null);
 
     // Muestra el spinner mientras Firestore escribe la orden
     const [enviando, guardarEnviando] = useState(false);
 
     // Referencia al temporizador que limita cuánto puede durar el overlay
-    const temporizadorRef = useRef(null);
+    const temporizadorRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Si la pantalla se desmonta con el temporizador armado, se cancela
     useEffect(() => {
@@ -44,13 +46,6 @@ const ResumenPedido = () => {
         };
     }, []);
 
-    const cancelarTemporizador = () => {
-        if (temporizadorRef.current) {
-            clearTimeout(temporizadorRef.current);
-            temporizadorRef.current = null;
-        }
-    }
-
     // Bloquear el botón de retroceso físico de Android
     useEffect(() => {
         const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -59,6 +54,20 @@ const ResumenPedido = () => {
 
         return () => backHandler.remove();
     }, []);
+
+    const cancelarTemporizador = () => {
+        if (temporizadorRef.current) {
+            clearTimeout(temporizadorRef.current);
+            temporizadorRef.current = null;
+        }
+    }
+
+    // Sin Provider no hay pedido que mostrar
+    if (!contexto) {
+        return null;
+    }
+
+    const { pedido, total, eliminarProducto, actualizarCantidad, pedidoRealizado } = contexto;
 
     // redirecciona a Progreso pedido
     const progresoPedido = () => {
@@ -104,10 +113,18 @@ const ResumenPedido = () => {
                         // y haría que el documento supere el límite de 1 MiB de
                         // Firestore. La orden solo necesita id, nombre, precio,
                         // cantidad y total.
-                        const orden = pedido.map(({ imagen, lineaId, ...item }) => item);
+                        const orden: OrdenGuardada['orden'] = pedido.map(item => ({
+                            id: item.id,
+                            nombre: item.nombre,
+                            precio: item.precio,
+                            categoria: item.categoria,
+                            descripcion: item.descripcion,
+                            cantidad: item.cantidad,
+                            total: item.total,
+                        }));
 
                         // crear un objeto
-                        const pedidoObj = {
+                        const pedidoObj: OrdenGuardada = {
                             tiempoentrega: 0,
                             completado: false,
                             total: Number(total),
@@ -160,7 +177,7 @@ const ResumenPedido = () => {
 
     // Elimina un producto del arreglo de pedido.
     // Se identifica por su posición: el mismo platillo puede estar dos veces.
-    const confirmarEliminacion = indice => {
+    const confirmarEliminacion = (indice: number) => {
         Alert.alert(
             '¿Deseas eliminar este artículo?',
             'Una vez eliminado no se puede recuperar',

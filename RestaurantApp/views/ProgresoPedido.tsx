@@ -1,24 +1,32 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, BackHandler } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Text } from 'react-native-paper';
 import { doc, onSnapshot } from 'firebase/firestore';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
 import firebase from '../firebase';
+import type { OrdenGuardada, RootStackParamList } from '../types';
+
+/** Documento de la orden con los campos extra que escribe el panel web. */
+type OrdenDoc = OrdenGuardada & {
+    tiempoinicio?: unknown
+    completadoEn?: unknown
+}
 
 /**
  * Convierte el campo 'creado' a milisegundos.
  * Puede venir como Timestamp de Firestore o como número (Date.now()).
  */
-const aMilisegundos = (creado) => {
+const aMilisegundos = (creado: unknown): number | null => {
     if (typeof creado === 'number') {
         return Number.isFinite(creado) ? creado : null;
     }
 
-    if (creado && typeof creado.toMillis === 'function') {
-        return creado.toMillis();
+    if (creado && typeof (creado as { toMillis?: unknown }).toMillis === 'function') {
+        return (creado as { toMillis: () => number }).toMillis();
     }
 
     return null;
@@ -26,26 +34,28 @@ const aMilisegundos = (creado) => {
 
 const ProgresoPedido = () => {
 
-    const navigation = useNavigation();
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-    const { idpedido } = useContext(PedidoContext);
+    const contexto = useContext(PedidoContext);
+
+    const idpedido = contexto?.idpedido ?? '';
 
     const [ tiempo, guardarTiempo ] = useState(0);
     const [ completado, guardarCompletado ] = useState(false);
     const [ tiempoRestante, guardarTiempoRestante ] = useState(0);
-    const [ creado, guardarCreado ] = useState(null);
+    const [ creado, guardarCreado ] = useState<unknown>(null);
 
     // Momento en que la cocina definió el tiempo de entrega. El plazo corre
     // desde acá, no desde la creación, así elegir el tiempo con demora no
     // da la orden por lista antes de tiempo.
-    const [ tiempoInicio, guardarTiempoInicio ] = useState(null);
+    const [ tiempoInicio, guardarTiempoInicio ] = useState<unknown>(null);
 
     // Platillos de la orden, para mostrarlos junto al estado
-    const [ items, guardarItems ] = useState([]);
+    const [ items, guardarItems ] = useState<OrdenGuardada['orden']>([]);
 
     // Mensaje de error de lectura o de orden inexistente. Sin esto la pantalla
     // se quedaba esperando el tiempo de entrega para siempre.
-    const [ error, guardarError ] = useState(null);
+    const [ error, guardarError ] = useState<string | null>(null);
 
     // Cambia de valor para volver a suscribirse cuando el cliente reintenta
     const [ reintento, guardarReintento ] = useState(0);
@@ -66,11 +76,11 @@ const ProgresoPedido = () => {
                 return;
             }
 
-            const data = docSnapshot.data();
+            const data = docSnapshot.data() as OrdenDoc;
 
             guardarError(null);
-            guardarTiempo(data.tiempoentrega);
-            guardarCompletado(data.completado);
+            guardarTiempo(typeof data.tiempoentrega === 'number' ? data.tiempoentrega : 0);
+            guardarCompletado(Boolean(data.completado));
             guardarCreado(data.creado ?? null);
             guardarTiempoInicio(data.tiempoinicio ?? null);
             guardarItems(data.orden ?? []);
@@ -119,7 +129,7 @@ const ProgresoPedido = () => {
     }, [tiempo, completado, creado, tiempoInicio]);
 
     // Formatear segundos a mm:ss
-    const formatearTiempo = (segundos) => {
+    const formatearTiempo = (segundos: number): string => {
         const m = Math.floor(segundos / 60);
         const s = segundos % 60;
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
