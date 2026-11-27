@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useFirebase } from '../../firebase';
 import Platillo from '../ui/Platillo';
+import Spinner from '../ui/Spinner';
 
 // Tipado del documento que se lee de la colección 'productos' de Firestore.
 // Se agrega 'id' porque no viene en doc.data(); lo tomamos de doc.id.
@@ -93,7 +94,7 @@ const Menu = () => {
          *  - Si hay productos: grilla de tarjetas.
          */}
         {cargando ? (
-            <p className="text-gray-600 text-center">Cargando menú...</p>
+            <Spinner texto="Cargando menú..." />
         ) : productos.length === 0 ? (
             <p className="text-gray-600 text-center">No hay platillos aún.</p>
         ) : (

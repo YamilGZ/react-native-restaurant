@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useFirebase } from "../../firebase";
 import Orden from "../ui/Orden";
+import Spinner from "../ui/Spinner";
 
 // Tipado del documento de la colección 'ordenes'.
 // Se agrega 'id' porque no viene en doc.data(); se obtiene de doc.id.
@@ -75,7 +76,7 @@ const Ordenes = () => {
         <h1 className="text-3xl font-light mb-4">Órdenes</h1>
 
         {cargando ? (
-            <p className="text-gray-600 text-center">Cargando órdenes...</p>
+            <Spinner texto="Cargando órdenes..." />
         ) : ordenes.length === 0 ? (
             <p className="text-gray-600 text-center">No hay órdenes pendientes.</p>
         ) : (
