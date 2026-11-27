@@ -16,7 +16,7 @@ export const CANTIDAD_MAXIMA = 10;
  * Si el valor no es un número utilizable devuelve la cantidad mínima,
  * así el reducer nunca guarda NaN ni valores fuera de rango.
  */
-export const limitarCantidad = cantidad => {
+export const limitarCantidad = (cantidad: number | string): number => {
     const numero = Number(cantidad);
 
     if (!Number.isFinite(numero)) {
@@ -31,7 +31,7 @@ export const limitarCantidad = cantidad => {
  * Se redondea a dos decimales para evitar artefactos de coma flotante
  * (por ejemplo 10.1 * 3 = 30.299999999999997).
  */
-export const calcularTotalLinea = (precio, cantidad) => {
+export const calcularTotalLinea = (precio: number | string, cantidad: number): number => {
     const numero = Number(precio);
 
     if (!Number.isFinite(numero)) {
@@ -46,4 +46,4 @@ export const calcularTotalLinea = (precio, cantidad) => {
  * Se usa como key de la lista: con el índice, borrar un artículo cambiaba
  * la key de todos los siguientes y React los volvía a montar.
  */
-export const crearLineaId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+export const crearLineaId = (): string => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
