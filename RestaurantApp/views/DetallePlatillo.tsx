@@ -1,25 +1,27 @@
 import React, { useContext } from 'react';
 import { View, Image, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Card, Text } from 'react-native-paper';
 
 import globalStyles from '../styles/global';
 import PedidoContext from '../context/pedidos/pedidosContext';
+import type { RootStackParamList } from '../types';
 
 const DetallePlatillo = () => {
 
+    // Hook de navegación (siempre se llama, aunque no haya platillo)
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
     // Pedido context
-    const { platillo } = useContext(PedidoContext);
+    const contexto = useContext(PedidoContext);
 
-    // Redireccionar
-    const navigation = useNavigation();
-
-    // Sin platillo seleccionado no hay nada que mostrar
-    if (!platillo) {
+    // Sin Provider o sin platillo seleccionado no hay nada que mostrar
+    if (!contexto || !contexto.platillo) {
         return null;
     }
 
-    const { nombre, imagen, descripcion, precio } = platillo;
+    const { nombre, imagen, descripcion, precio } = contexto.platillo;
 
     return (
         <View style={globalStyles.contenedor}>

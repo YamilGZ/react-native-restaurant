@@ -3,10 +3,10 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Provider as PaperProvider } from 'react-native-paper';
 
-import DetallePlatillo from './views/DetallePlatillo.js'
+import DetallePlatillo from './views/DetallePlatillo'
 import FormularioPlatillo from './views/FormularioPlatillo.js'
-import Menu from './views/Menu.js'
-import NuevaOrden from './views/NuevaOrden.js'
+import Menu from './views/Menu'
+import NuevaOrden from './views/NuevaOrden'
 import ResumenPedido from './views/ResumenPedido.js'
 import ProgresoPedido from './views/ProgresoPedido.js'
 

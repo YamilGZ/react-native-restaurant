@@ -1,24 +1,35 @@
 import React, { useContext, Fragment } from 'react';
 import { StyleSheet, View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
-import globalStyles from '../styles/global';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+import globalStyles from '../styles/global';
 import FirebaseContext from '../context/firebase/firebaseContext';
 import PedidoContext from '../context/pedidos/pedidosContext';
+import type { PlatilloSeleccionado, RootStackParamList } from '../types';
 
 const Menu = () => {
 
+    // Hook de navegación
+    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
     // Context de Firebase: el menú, el estado de carga y el error vienen del
     // Provider, que se encarga de suscribirse y desuscribirse de Firestore.
-    const { menu, cargando, error } = useContext(FirebaseContext);
+    const firebaseContexto = useContext(FirebaseContext);
 
     // Context de pedido
-    const { seleccionarPlatillo } = useContext(PedidoContext);
+    const pedidoContexto = useContext(PedidoContext);
 
-    // Hook para redireccionar
-    const navigation = useNavigation();
+    // Sin Providers no hay menú ni pedido que mostrar
+    if (!firebaseContexto || !pedidoContexto) {
+        return null;
+    }
 
-    const mostrarHeading = (categoria, i) => {
-        if (!menu || menu.length === 0) return null;
+    const { menu, cargando, error } = firebaseContexto;
+    const { seleccionarPlatillo } = pedidoContexto;
+
+    const mostrarHeading = (categoria: string, i: number) => {
+        if (menu.length === 0) return null;
 
         if (i > 0) {
             const categoriaAnterior = menu[i - 1].categoria;
@@ -48,13 +59,13 @@ const Menu = () => {
                 <View style={styles.cargando}>
                     <Text style={styles.error}>{error}</Text>
                 </View>
-            ) : (menu || []).length === 0 ? (
+            ) : menu.length === 0 ? (
                 <View style={styles.cargando}>
                     <Text style={styles.vacio}>No hay platillos disponibles por ahora.</Text>
                 </View>
             ) : (
             <View style={styles.lista}>
-                {(menu || []).map((platillo, i) => {
+                {menu.map((platillo, i) => {
                     const { imagen, nombre, descripcion, categoria, precio, id } = platillo;
 
                     return (
@@ -64,8 +75,15 @@ const Menu = () => {
                                 style={styles.item}
                                 activeOpacity={0.8}
                                 onPress={ () => {
-                                    // Eliminar algunas propiedades del platillo
-                                    const { existencia, ...platillo2 } = platillo;
+                                    // La línea del pedido no guarda 'existencia'
+                                    const platillo2: PlatilloSeleccionado = {
+                                        id: platillo.id,
+                                        nombre: platillo.nombre,
+                                        precio: platillo.precio,
+                                        categoria: platillo.categoria,
+                                        descripcion: platillo.descripcion,
+                                        imagen: platillo.imagen,
+                                    };
 
                                     seleccionarPlatillo(platillo2);
                                     navigation.navigate("DetallePlatillo");
