@@ -1,5 +1,6 @@
 import type { FirebaseOptions } from 'firebase/app'
 
+// Lista de variables de entorno obligatorias para inicializar Firebase.
 const requiredVars = [
     'VITE_FIREBASE_API_KEY',
     'VITE_FIREBASE_AUTH_DOMAIN',
@@ -9,8 +10,10 @@ const requiredVars = [
     'VITE_FIREBASE_APP_ID',
 ] as const
 
+// Detecta cuáles variables faltan en el archivo .env.
 const missingVars = requiredVars.filter(key => !import.meta.env[key])
 
+// Si falta alguna variable obligatoria, la app falla inmediatamente con un mensaje claro.
 if (missingVars.length > 0) {
     throw new Error(
         `Faltan variables de entorno de Firebase: ${missingVars.join(', ')}. ` +
@@ -18,6 +21,12 @@ if (missingVars.length > 0) {
     )
 }
 
+/**
+ * Configuración de Firebase.
+ *
+ * Toma los valores desde variables de entorno con prefijo VITE_,
+ * que Vite inyecta en el bundle en tiempo de build.
+ */
 const firebaseConfig: FirebaseOptions = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,

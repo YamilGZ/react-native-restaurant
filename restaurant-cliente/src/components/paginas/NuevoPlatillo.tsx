@@ -7,6 +7,7 @@ import { useFirebase } from "../../firebase";
 import { useNavigate } from "react-router";
 import { comprimirImagen } from "../../utils/comprimirImagen";
 
+// Tipado de los valores del formulario de nuevo platillo.
 type FormValues = {
     nombre: string
     precio: number | ''
@@ -15,17 +16,32 @@ type FormValues = {
     descripcion: string
 }
 
+/**
+ * Componente NuevoPlatillo.
+ *
+ * Renderiza un formulario para dar de alta un platillo en el menú.
+ * Valida los campos con Formik + Yup, comprime la imagen a base64
+ * y guarda el documento en la colección 'productos' de Firestore.
+ */
 const NuevoPlatillo = () => {
 
-    // Context con las operaciones de firebase
+    // Acceso a Firestore a través del contexto de Firebase.
     const { firebase } = useFirebase();
 
-    // Hook para redireccionar
+    // Hook de react-router para redirigir tras guardar.
     const navigate = useNavigate();
 
+    // Estado para mostrar errores de envío que no vienen de la validación (p. ej. Firestore).
     const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
-    // validacion y leer los datos del formulario
+    /**
+     * Configuración de Formik.
+     *
+     * - initialValues: valores iniciales de cada campo.
+     * - validationSchema: reglas de validación con mensajes de error.
+     * - onSubmit: se ejecuta cuando el formulario es válido; comprime la imagen,
+     *   arma el objeto y lo guarda en Firestore.
+     */
     const formik = useFormik<FormValues>({
         initialValues: {
             nombre: '',
@@ -54,22 +70,24 @@ const NuevoPlatillo = () => {
             setErrorEnvio(null)
 
             try {
+                // Si hay archivo, lo comprime a data URL JPEG; si no, devuelve string vacío.
                 const imagenBase64 = imagen instanceof File
                     ? await comprimirImagen(imagen)
                     : ''
 
-                // Firestore limita cada documento a 1 MiB
+                // Firestore limita cada documento a 1 MiB; dejamos margen con 900 KB.
                 if (imagenBase64.length > 900_000) {
                     throw new Error('La imagen sigue siendo demasiado grande después de comprimir. Probá con otra.')
                 }
 
+                // Crea el documento en Firestore con los datos del formulario.
                 await addDoc(collection(firebase.db, 'productos'), {
                     ...resto,
                     imagen: imagenBase64,
                     existencia: true,
                 })
 
-                // Redireccionar
+                // Redirecciona al menú una vez guardado.
                 navigate('/menu');
             } catch (error) {
                 setErrorEnvio(
@@ -85,10 +103,12 @@ const NuevoPlatillo = () => {
 
         <div className=" flex justify-center mt-10">
             <div className=" w-full max-w-3xl">
+                {/** Formulario controlado por Formik. */}
                 <form
                     onSubmit={formik.handleSubmit}
                     action=""
                 >
+                    {/** Campo: Nombre. */}
                     <div className="mb-4">
                         <label htmlFor="nombre" className="block text-gray-700 text-sm font-bold mb-2">Nombre</label>
                         <input
@@ -107,6 +127,7 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.nombre}</ErrorCampo>
                     ) : null }
 
+                    {/** Campo: Precio. */}
                     <div className="mb-4">
                         <label htmlFor="precio" className="block text-gray-700 text-sm font-bold mb-2">Precio</label>
                         <input
@@ -127,6 +148,7 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.precio}</ErrorCampo>
                     ) : null }
 
+                    {/** Campo: Categoría. */}
                     <div className="mb-4">
                         <label htmlFor="categoria" className="block text-gray-700 text-sm font-bold mb-2">Categoría</label>
                         <select
@@ -151,6 +173,7 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.categoria}</ErrorCampo>
                     ) : null }
 
+                    {/** Campo: Imagen. Se maneja aparte porque es un File. */}
                     <div className="mb-4">
                         <label htmlFor="imagen" className="block text-gray-700 text-sm font-bold mb-2">Imagen</label>
                         <input
@@ -168,6 +191,7 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.imagen}</ErrorCampo>
                     ) : null }
 
+                    {/** Campo: Descripción. */}
                     <div className="mb-4">
                         <label htmlFor="descripcion" className="block text-gray-700 text-sm font-bold mb-2">Descripción</label>
                         <textarea
@@ -185,8 +209,10 @@ const NuevoPlatillo = () => {
                         <ErrorCampo>{formik.errors.descripcion}</ErrorCampo>
                     ) : null }
 
+                    {/** Error general del envío (por ejemplo, fallo de Firestore). */}
                     { errorEnvio ? <ErrorCampo>{errorEnvio}</ErrorCampo> : null }
 
+                    {/** Botón de envío. Se deshabilita mientras Formik está enviando. */}
                     <input
                         className=" bg-gray-800 hover:bg-gray-900 w-full mt-5 p-2 text-white uppercase font-bold rounded-2xl disabled:opacity-50 disabled:cursor-not-allowed"
                         type="submit"
