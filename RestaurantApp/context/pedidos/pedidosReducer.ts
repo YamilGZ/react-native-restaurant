@@ -5,6 +5,7 @@ import {
     ACTUALIZAR_CANTIDAD,
     PEDIDO_ORDENADO
 } from '../../types'
+import type { AccionPedido, EstadoPedido, LineaPedido } from '../../types'
 
 import { calcularTotalLinea, limitarCantidad } from '../../utils/pedido';
 
@@ -13,10 +14,10 @@ import { calcularTotalLinea, limitarCantidad } from '../../utils/pedido';
  * El total se recalcula acá, junto con cada cambio del pedido, para que
  * nunca quede un render mostrando un total viejo.
  */
-const calcularTotalPedido = pedido =>
+const calcularTotalPedido = (pedido: LineaPedido[]): number =>
     pedido.reduce((acumulado, articulo) => acumulado + (Number(articulo.total) || 0), 0);
 
-export default (state,action) => {
+export default (state: EstadoPedido, action: AccionPedido): EstadoPedido => {
     switch (action.type) {
         case SELECCIONAR_PRODUCTOS:
             return {

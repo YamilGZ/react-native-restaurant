@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useReducer } from "react";
 
-import PedidoContext from "./pedidosContext";
+import PedidoContext, { type PedidoContextType } from "./pedidosContext";
 import pedidosReducer from "./pedidosReducer";
 import {
     SELECCIONAR_PRODUCTOS,
@@ -8,17 +8,21 @@ import {
     ELIMINAR_PRODUCTO,
     ACTUALIZAR_CANTIDAD,
     PEDIDO_ORDENADO
-} from '../../types/index';
+} from '../../types';
+import type { EstadoPedido, LineaPedido, PlatilloSeleccionado } from '../../types';
 
-const PedidoState = props => {
+interface PedidoStateProps {
+    children: React.ReactNode
+}
 
-    // crear state inicial
-    const initialState = {
-        pedido: [],
-        platillo: null,
-        total: 0,
-        idpedido: ''
-    }
+const initialState: EstadoPedido = {
+    pedido: [],
+    platillo: null,
+    total: 0,
+    idpedido: ''
+}
+
+const PedidoState = ({ children }: PedidoStateProps) => {
 
     // use reducer con dispatch para ejecutar las funciones
     const [ state, dispatch ] = useReducer(pedidosReducer, initialState);
@@ -27,7 +31,7 @@ const PedidoState = props => {
     // Así se pueden usar como dependencia de useEffect sin provocar bucles infinitos.
 
     // Seleccionar el producto que el usuario desea ordenar
-    const seleccionarPlatillo = useCallback(platillo => {
+    const seleccionarPlatillo = useCallback((platillo: PlatilloSeleccionado) => {
         dispatch({
             type: SELECCIONAR_PRODUCTOS,
             payload: platillo
@@ -35,7 +39,7 @@ const PedidoState = props => {
     }, [])
 
     // Cuando el usuario confirma un platillo
-    const guardarPedido = useCallback(pedido => {
+    const guardarPedido = useCallback((pedido: LineaPedido) => {
         dispatch({
             type: CONFIRMAR_ORDENAR_PLATILLO,
             payload: pedido
@@ -43,7 +47,7 @@ const PedidoState = props => {
     }, [])
 
     // Elimina un articulo del carrito por su posición en la lista
-    const eliminarProducto = useCallback(indice => {
+    const eliminarProducto = useCallback((indice: number) => {
         dispatch({
             type: ELIMINAR_PRODUCTO,
             payload: indice
@@ -51,14 +55,14 @@ const PedidoState = props => {
     }, [])
 
     // Cambia la cantidad de una línea del carrito (editar el pedido)
-    const actualizarCantidad = useCallback((indice, cantidad) => {
+    const actualizarCantidad = useCallback((indice: number, cantidad: number) => {
         dispatch({
             type: ACTUALIZAR_CANTIDAD,
             payload: { indice, cantidad }
         })
     }, [])
 
-    const pedidoRealizado = useCallback(id => {
+    const pedidoRealizado = useCallback((id: string) => {
         dispatch({
             type: PEDIDO_ORDENADO,
             payload: id
@@ -66,7 +70,7 @@ const PedidoState = props => {
     }, [])
 
     // El value se memoiza para no recrear el contexto en cada render
-    const value = useMemo(() => ({
+    const value = useMemo<PedidoContextType>(() => ({
         pedido: state.pedido,
         platillo: state.platillo,
         total: state.total,
@@ -90,7 +94,7 @@ const PedidoState = props => {
 
     return (
         <PedidoContext.Provider value={value}>
-            {props.children}
+            {children}
         </PedidoContext.Provider>
     )
 }

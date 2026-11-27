@@ -53,6 +53,14 @@ export interface EstadoPedido {
     idpedido: string
 }
 
+/** Estado del menú (colección 'productos'). */
+export interface EstadoFirebase {
+    menu: Producto[]
+}
+
+/** Acciones que entiende firebaseReducer. */
+export type AccionFirebase = { type: typeof OBTENER_PRODUCTOS_EXITO; payload: Producto[] }
+
 /** Acciones que entiende pedidosReducer. */
 export type AccionPedido =
     | { type: typeof SELECCIONAR_PRODUCTOS; payload: PlatilloSeleccionado }

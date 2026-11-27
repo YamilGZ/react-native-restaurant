@@ -1,6 +1,7 @@
-import { OBTENER_PRODUCTOS_EXITO } from '../../types/index'
+import { OBTENER_PRODUCTOS_EXITO } from '../../types'
+import type { AccionFirebase, EstadoFirebase } from '../../types'
 
-export default (state,action) => {
+export default (state: EstadoFirebase, action: AccionFirebase): EstadoFirebase => {
     switch (action.type) {
         case OBTENER_PRODUCTOS_EXITO:
             return {

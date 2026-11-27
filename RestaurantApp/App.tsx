@@ -14,8 +14,8 @@ import ProgresoPedido from './views/ProgresoPedido.js'
 import BotonResumen from './components/ui/BotonResumen.js';
 
 // import state de context
-import FirebaseState from './context/firebase/firebaseState.js';
-import PedidoState from './context/pedidos/pedidosState.js';
+import FirebaseState from './context/firebase/firebaseState';
+import PedidoState from './context/pedidos/pedidosState';
 
 const Stack = createNativeStackNavigator()
 
