@@ -3,6 +3,7 @@ import { Link, Routes, Route } from "react-router";
 import firebase, { FirebaseContext } from "./firebase";
 
 import Ordenes from './components/paginas/Ordenes';
+import OrdenesFinalizadas from './components/paginas/OrdenesFinalizadas';
 import Menu from './components/paginas/Menu';
 import NuevoPlatillo from './components/paginas/NuevoPlatillo';
 import Sidebar from './components/ui/sidebar'
@@ -42,12 +43,16 @@ function App() {
 
         <div className="md:w-3/5 xl:w-4/5 p-6">
           <Routes>
-            <Route 
-              path="/" 
+            <Route
+              path="/"
               element={<Ordenes />}
             />
-            <Route 
-              path="/menu" 
+            <Route
+              path="/ordenes-finalizadas"
+              element={<OrdenesFinalizadas />}
+            />
+            <Route
+              path="/menu"
               element={<Menu />}
             />
             <Route

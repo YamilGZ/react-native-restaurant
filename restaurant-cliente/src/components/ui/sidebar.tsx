@@ -45,6 +45,10 @@ const Sidebar = () => {
                         Órdenes
                     </NavLink>
 
+                    <NavLink to="/ordenes-finalizadas" className={linkClass}>
+                        Finalizadas
+                    </NavLink>
+
                     <NavLink to="/menu" className={linkClass}>
                         Menú
                     </NavLink>

@@ -2,21 +2,8 @@ import { useState } from "react";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { useFirebase } from "../../firebase";
 import { pluralizarNombre } from "../../utils/pluralizar";
-
-// Tipado de cada platillo dentro de una orden.
-type PlatilloEnOrden = {
-    cantidad: number
-    nombre: string
-}
-
-// Tipado del objeto orden recibido como prop.
-type OrdenData = {
-    id: string
-    orden: PlatilloEnOrden[]
-    total: number
-    tiempoentrega: number
-    completado: boolean
-}
+import { confirmarAccion } from "../../utils/alertas";
+import type { OrdenData } from "../../utils/ordenes";
 
 type OrdenProps = {
     orden: OrdenData
@@ -96,7 +83,13 @@ const Orden = ({ orden }: OrdenProps) => {
      */
     const completarOrden = async (id: string) => {
         // La acción no se puede deshacer y la orden sale de la lista de pendientes.
-        if (!window.confirm('¿Marcar la orden como lista? Dejará de aparecer en pendientes.')) {
+        const confirmado = await confirmarAccion(
+            '¿Marcar la orden como lista?',
+            'Dejará de aparecer en pendientes y pasará a Órdenes Finalizadas.',
+            'Marcar como lista'
+        );
+
+        if (!confirmado) {
             return;
         }
 
@@ -106,6 +99,8 @@ const Orden = ({ orden }: OrdenProps) => {
         try {
             await updateDoc(doc(firebase.db, "ordenes", id), {
                 completado: true,
+                // Queda registrado cuándo se terminó, para la pantalla de seguimiento.
+                completadoEn: serverTimestamp(),
             });
         } catch (err) {
             console.error("Error al completar orden:", err);
